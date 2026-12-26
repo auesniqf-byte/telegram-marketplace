@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="ru">
@@ -10,69 +8,87 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
+<meta name="theme-color" content="#f5f7fb">
+
 <title>MARKET — Маркетплейс</title>
 
 <style>
 
+:root{--blue:#2864e8;--ink:#202638;--muted:#7b8495;--line:#e7eaf0;--bg:#f5f7fb}
+
 *{box-sizing:border-box}
 
-body{margin:0;background:#f5f6f8;color:#20242c;font-family:Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 
-header{background:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:14px max(16px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
 
-.logo{font-size:25px;font-weight:900;color:#2764e7}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--blue)}
 
-button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
 
-.primary{background:#2764e7;color:white}
+.primary{background:var(--blue);color:#fff}
 
-main{max-width:1050px;margin:auto;padding:24px 16px}
+.secondary{background:#eef2ff;color:#244fbd}
 
-h1{font-size:29px;margin:15px 0 8px}
+main{max-width:1080px;margin:auto;padding:22px 16px 40px}
 
-.sub{color:#777;margin-bottom:22px}
+h1{font-size:clamp(25px,5vw,34px);margin:12px 0 7px;letter-spacing:-.7px}
 
-.search{display:flex;gap:8px;margin:20px 0}
+.sub{color:var(--muted);margin-bottom:20px}
 
-input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}
+.search{display:flex;gap:8px;margin:18px 0}
 
-.categories{display:flex;gap:9px;overflow-x:auto;padding:5px 0 18px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #dfe4ed;border-radius:11px;font-size:16px;background:#fff;color:var(--ink);outline:none}
 
-.cat{background:white;border:1px solid #e5e5e5;white-space:nowrap}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864e81a}
 
-.cat.active{background:#2764e7;color:white}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}
 
-.section{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.cat{background:#fff;border:1px solid var(--line);white-space:nowrap}
+
+.cat.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.section{display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+
+.section h2{font-size:20px;margin:0}
+
+#count{font-size:13px;color:var(--muted)}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
-.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #eee}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
 
-.photo{height:125px;background:#e9edf5;display:flex;align-items:center;justify-content:center;font-size:43px}
+.photo{height:125px;background:linear-gradient(135deg,#eaf0ff,#f5f7fb);display:flex;align-items:center;justify-content:center;font-size:45px}
 
 .info{padding:12px}
 
-.price{font-size:19px;font-weight:bold;margin:7px 0}
+.name{font-size:15px;font-weight:650;min-height:38px;line-height:1.35}
 
-.name{font-size:15px;min-height:35px}
+.price{font-size:19px;font-weight:850;margin:8px 0}
 
-.city{font-size:12px;color:#888;margin-top:8px}
+.meta{font-size:12px;color:var(--muted);line-height:1.5}
 
-.empty{padding:30px;text-align:center;color:#888;grid-column:1/-1;background:white;border-radius:12px}
+.empty{padding:28px 15px;text-align:center;color:var(--muted);grid-column:1/-1;background:#fff;border-radius:13px}
 
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal{display:none;position:fixed;inset:0;background:#11182799;z-index:10;align-items:flex-end;justify-content:center;padding:0}
 
-.panel{background:white;border-radius:16px;padding:20px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.panel{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
 
-.panel h2{margin-top:0}
+.panel h2{margin:3px 0 18px;font-size:22px}
 
-.panel input,.panel textarea,.panel select{margin:7px 0 12px}
+.panel label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
 
-.close{float:right;background:#eee}
+.field{margin-bottom:12px}
 
-footer{text-align:center;color:#888;padding:35px;font-size:13px}
+.close{float:right;background:#f0f2f6;padding:8px 12px}
 
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:170px}}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+
+.hidden{display:none!important}
+
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:165px}.modal{align-items:center;padding:16px}.panel{border-radius:18px}}
 
 </style>
 
@@ -82,165 +98,759 @@ footer{text-align:center;color:#888;padding:35px;font-size:13px}
 
 <header>
 
- <div class="logo">MARKET</div>
+<div class="logo">MARKET</div>
 
- <button class="primary" onclick="openForm()">+ Продать</button>
+<button class="primary" onclick="openForm()">＋ Разместить объявление</button>
 
 </header>
 
 <main>
 
- <h1>Покупай и продавай легко</h1>
+<h1>Покупай и продавай легко</h1>
 
- <div class="sub">Миллионы возможностей в одном месте</div>
+<div class="sub">Объявления со всей России — в одном месте</div>
 
- <div class="search">
+<div class="search">
 
-  <input id="search" placeholder="Что ищем?" oninput="render()">
+<input id="search" placeholder="Что ищем? Например, iPhone 13" oninput="render()">
 
-  <button class="primary" onclick="render()">Найти</button>
+<button class="primary" onclick="render()">Найти</button>
 
- </div>
+</div>
 
- <div class="categories" id="categories"></div>
+<div class="categories" id="categories"></div>
 
- <div class="section">
+<div class="section">
 
-  <h2>Свежие объявления</h2>
+<h2>Свежие объявления</h2>
 
-  <span id="count"></span>
+<span id="count"></span>
 
- </div>
+</div>
 
- <div class="grid" id="items"></div>
+<div class="grid" id="items"></div>
 
 </main>
 
 <footer>MARKET — площадка объявлений</footer>
 
-<div class="modal" id="modal">
+<div class="modal" id="modal" onclick="if(event.target===this)closeForm()">
 
- <div class="panel">
+<div class="panel">
 
-  <button class="close" onclick="closeForm()">✕</button>
+<button class="close" type="button" onclick="closeForm()">✕</button>
 
-  <h2>Новое объявление</h2>
+<h2>Новое объявление</h2>
 
-  <form id="form">
+<form id="form">
 
-   <label>Название товара</label>
+<div class="field">
 
-   <input id="title" required placeholder="Например, iPhone 14">
+<label for="category">1. Категория</label>
 
-   <label>Цена в рублях</label>
+<select id="category" required></select>
 
-   <input id="price" type="number" min="1" required placeholder="50000">
+</div>
 
-   <label>Категория</label>
+<div class="field hidden" id="kindWrap">
 
-   <select id="category"></select>
+<label for="kind">2. Что именно продаёте?</label>
 
-   <label>Город</label>
+<select id="kind"></select>
 
-   <input id="city" required placeholder="Москва">
+</div>
 
-   <label>Описание</label>
+<div class="field hidden" id="brandWrap">
 
-   <textarea id="description" rows="3" placeholder="Расскажите о товаре"></textarea>
+<label for="brand">3. Бренд / марка</label>
 
-   <button class="primary" style="width:100%">Опубликовать</button>
+<select id="brand"></select>
 
-  </form>
+</div>
 
- </div>
+<div class="field hidden" id="modelWrap">
+
+<label for="model">4. Модель</label>
+
+<select id="model"></select>
+
+</div>
+
+<div class="field">
+
+<label for="title">Название объявления</label>
+
+<input id="title" required maxlength="90" placeholder="Например, iPhone 13 128 GB">
+
+<div class="hint">Можно изменить название после выбора модели.</div>
+
+</div>
+
+<div class="field">
+
+<label for="price">Цена в рублях</label>
+
+<input id="price" type="number" min="1" required placeholder="Например, 35000">
+
+</div>
+
+<div class="field">
+
+<label for="region">Регион</label>
+
+<select id="region" required>
+
+<option value="">Выберите регион</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label for="city">Город</label>
+
+<select id="city" required disabled>
+
+<option value="">Сначала выберите регион</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label for="description">Описание</label>
+
+<textarea id="description" rows="3" maxlength="1200" placeholder="Состояние, комплект, доставка и другие детали"></textarea>
+
+</div>
+
+<button class="primary" style="width:100%;margin-top:5px">Опубликовать объявление</button>
+
+</form>
+
+</div>
 
 </div>
 
 <script>
 
-const cats=["Все","Электроника","Транспорт","Недвижимость","Одежда","Дом и сад","Детское","Работа","Услуги","Другое"];
+const catalog = {
 
-let selected="Все";
+"Электроника": {
 
-let ads=JSON.parse(localStorage.getItem("market_ads")||"[]");
+"Смартфоны": {
 
-const demo=[
+"Apple": ["iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone 12","iPhone 12 mini","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13","iPhone 13 mini","iPhone 13 Pro","iPhone 13 Pro Max","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max"],
 
- {title:"iPhone 14 Pro",price:55000,category:"Электроника",city:"Москва",icon:"📱"},
+"Samsung": ["Galaxy A14","Galaxy A15","Galaxy A16","Galaxy A34","Galaxy A35","Galaxy A54","Galaxy A55","Galaxy S21","Galaxy S22","Galaxy S23","Galaxy S24","Galaxy S25","Galaxy Z Flip","Galaxy Z Fold"],
 
- {title:"MacBook Air",price:72000,category:"Электроника",city:"Санкт-Петербург",icon:"💻"},
+"Xiaomi": ["Redmi 12","Redmi 13","Redmi Note 12","Redmi Note 13","Redmi Note 14","Xiaomi 13","Xiaomi 14","Xiaomi 15","POCO X6","POCO X7"],
 
- {title:"Велосипед",price:12000,category:"Транспорт",city:"Казань",icon:"🚲"},
+"HONOR": ["X7","X8","X9","90","200","Magic 6","Magic 7"],
 
- {title:"Кроссовки Nike",price:6500,category:"Одежда",city:"Москва",icon:"👟"}
+"Huawei": ["P30","P40","P50","P60","Mate 40","Mate 50","Mate 60","Nova 11","Nova 12"],
 
-];
+"realme": ["C55","C67","12","12 Pro","13","GT 6"],
 
-function save(){localStorage.setItem("market_ads",JSON.stringify(ads))}
+"Google": ["Pixel 7","Pixel 7 Pro","Pixel 8","Pixel 8 Pro","Pixel 9","Pixel 9 Pro"]
 
-function renderCats(){
+},
 
- categories.innerHTML=cats.map(c=>`<button class="cat ${selected===c?'active':''}" onclick="selected='${c}';render()">${c}</button>`).join("");
+"Ноутбуки": {
 
- category.innerHTML=cats.slice(1).map(c=>`<option>${c}</option>`).join("");
+"Apple": ["MacBook Air M1","MacBook Air M2","MacBook Air M3","MacBook Air M4","MacBook Pro 14","MacBook Pro 16"],
+
+"ASUS": ["VivoBook","ZenBook","ROG","TUF Gaming"],
+
+"Lenovo": ["IdeaPad","ThinkPad","Legion","Yoga"],
+
+"HP": ["Pavilion","ProBook","EliteBook","Victus","Omen"],
+
+"Acer": ["Aspire","Swift","Nitro","Predator"],
+
+"Dell": ["Inspiron","XPS","Latitude","G Series"]
+
+},
+
+"Планшеты": {
+
+"Apple": ["iPad 9","iPad 10","iPad mini","iPad Air","iPad Pro"],
+
+"Samsung": ["Galaxy Tab A","Galaxy Tab S","Galaxy Tab S FE"],
+
+"Xiaomi": ["Redmi Pad","Xiaomi Pad 6","Xiaomi Pad 7"],
+
+"HONOR": ["Pad X8","Pad 9","MagicPad"]
+
+},
+
+"Телевизоры": {
+
+"Samsung": ["Crystal UHD","QLED","Neo QLED","OLED"],
+
+"LG": ["UHD","NanoCell","OLED"],
+
+"Xiaomi": ["TV A Pro","TV Q2"],
+
+"Sony": ["BRAVIA"]
+
+},
+
+"Наушники и аудио": {
+
+"Apple": ["AirPods 2","AirPods 3","AirPods 4","AirPods Pro","AirPods Max"],
+
+"Samsung": ["Galaxy Buds FE","Galaxy Buds2 Pro","Galaxy Buds3"],
+
+"Sony": ["WH-1000XM","WF-1000XM"],
+
+"JBL": ["Tune","Live","Tour","Flip","Charge"]
+
+},
+
+"Игровые приставки": {
+
+"Sony": ["PlayStation 4","PlayStation 4 Pro","PlayStation 5","PlayStation 5 Slim","PlayStation 5 Pro"],
+
+"Microsoft": ["Xbox One","Xbox Series S","Xbox Series X"],
+
+"Nintendo": ["Switch","Switch OLED","Switch 2"]
 
 }
 
-function render(){
+},
 
- renderCats();
+"Транспорт": {
 
- let all=[...ads,...demo];
+"Легковые автомобили": {
 
- let q=search.value.toLowerCase();
+"Toyota": ["Camry","Corolla","RAV4","Land Cruiser","Prado"],
 
- let filtered=all.filter(a=>(selected==="Все"||a.category===selected)&&a.title.toLowerCase().includes(q));
+"Mercedes-Benz": ["A-Class","C-Class","E-Class","S-Class","GLA","GLC","GLE","GLS"],
 
- count.textContent=filtered.length+" шт.";
+"BMW": ["1 Series","3 Series","5 Series","7 Series","X3","X5","X6"],
 
- items.innerHTML=filtered.length?filtered.map(a=>`
+"Audi": ["A3","A4","A6","A8","Q3","Q5","Q7"],
 
- <div class="card">
+"Volkswagen": ["Polo","Golf","Passat","Tiguan","Touareg"],
 
- <div class="photo">${a.icon||"📦"}</div>
+"Hyundai": ["Accent","Elantra","Sonata","Tucson","Santa Fe"],
 
- <div class="info">
+"Kia": ["Rio","Cerato","K5","Sportage","Sorento"],
 
- <div class="name">${escapeHTML(a.title)}</div>
+"LADA": ["Granta","Vesta","Niva","Largus"],
 
- <div class="price">${Number(a.price).toLocaleString("ru-RU")} ₽</div>
+"Lexus": ["IS","ES","RX","NX","LX"],
 
- <div class="city">${escapeHTML(a.city)} · ${escapeHTML(a.category)}</div>
+"Nissan": ["Almera","Qashqai","X-Trail","Pathfinder"],
 
- </div></div>`).join(""):'<div class="empty">Объявлений пока нет. Попробуйте другой запрос.</div>';
+"Honda": ["Civic","Accord","CR-V"],
+
+"Ford": ["Focus","Mondeo","Kuga","Explorer"],
+
+"Chevrolet": ["Cruze","Malibu","Captiva","Tahoe"],
+
+"Mazda": ["Mazda 3","Mazda 6","CX-5","CX-9"],
+
+"Skoda": ["Rapid","Octavia","Superb","Kodiaq"]
+
+},
+
+"Мотоциклы": {
+
+"Yamaha": ["YZF-R3","MT-07","MT-09","Tracer"],
+
+"Honda": ["CBR","CB","Africa Twin"],
+
+"BMW": ["G 310","F 800","R 1250 GS"],
+
+"Kawasaki": ["Ninja 400","Ninja 650","Z900"],
+
+"Suzuki": ["GSX-R","V-Strom"]
+
+},
+
+"Грузовые автомобили": {
+
+"КАМАЗ": ["5490","6520","43118"],
+
+"ГАЗ": ["Газель","Садко"],
+
+"Mercedes-Benz": ["Actros","Atego","Axor"],
+
+"Volvo": ["FH","FM","FL"],
+
+"MAN": ["TGX","TGS","TGM"]
+
+},
+
+"Запчасти и аксессуары": {
+
+"Универсальные": ["Диски","Шины","Фары","Бамперы","Аксессуары"]
 
 }
 
-function escapeHTML(s){
+},
 
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+"Одежда": {
+
+"Обувь": {
+
+"Nike": ["Air Force 1","Air Max","Dunk","Jordan"],
+
+"adidas": ["Samba","Gazelle","Ultraboost","Superstar"],
+
+"New Balance": ["574","530","9060"],
+
+"Puma": ["Suede","RS-X"],
+
+"Другой бренд": ["Другая модель"]
+
+},
+
+"Одежда": {
+
+"Nike": ["Футболка","Худи","Куртка","Спортивный костюм"],
+
+"adidas": ["Футболка","Худи","Куртка","Спортивный костюм"],
+
+"Zara": ["Футболка","Джинсы","Куртка"],
+
+"Другой бренд": ["Другая модель"]
+
+},
+
+"Аксессуары": {
+
+"Другой бренд": ["Сумка","Часы","Очки","Ремень","Другое"]
 
 }
 
-function openForm(){modal.style.display="flex"}
+},
 
-function closeForm(){modal.style.display="none"}
+"Дом и сад": {
 
-form.onsubmit=e=>{
+"Бытовая техника": {
 
- e.preventDefault();
+"Samsung": ["Холодильник","Стиральная машина","Пылесос"],
 
- ads.unshift({
+"LG": ["Холодильник","Стиральная машина","Телевизор"],
 
- title:title.value,price:Number(price.value),category:category.value,
+"Bosch": ["Стиральная машина","Посудомоечная машина"],
 
- city:city.value,description:description.value,icon:"📦"
+"Другой бренд": ["Другая модель"]
 
- });
+},
 
- save();form.reset();closeForm();render();
+"Мебель": {
+
+"IKEA": ["Стол","Стул","Шкаф","Диван"],
+
+"Другой бренд": ["Другая модель"]
+
+},
+
+"Инструменты": {
+
+"Bosch": ["Дрель","Шуруповёрт","Перфоратор"],
+
+"Makita": ["Дрель","Шуруповёрт","Болгарка"],
+
+"Другой бренд": ["Другая модель"]
+
+}
+
+},
+
+"Недвижимость": {
+
+"Тип объекта": {
+
+"Недвижимость": ["Квартира","Дом","Комната","Участок","Коммерческая недвижимость"]
+
+}
+
+},
+
+"Детские товары": {
+
+"Тип товара": {
+
+"Детские товары": ["Коляска","Кроватка","Игрушки","Одежда","Автокресло"]
+
+}
+
+},
+
+"Работа": {
+
+"Тип занятости": {
+
+"Работа": ["Полная занятость","Частичная занятость","Удалённая работа","Подработка"]
+
+}
+
+},
+
+"Услуги": {
+
+"Направление": {
+
+"Услуги": ["Ремонт","Доставка","Красота и здоровье","Обучение","IT и интернет"]
+
+}
+
+},
+
+"Другое": {
+
+"Тип товара": {
+
+"Другое": ["Другое"]
+
+}
+
+}
 
 };
+
+const regions = {
+
+"Москва":["Москва"],
+
+"Санкт-Петербург":["Санкт-Петербург"],
+
+"Московская область":["Балашиха","Подольск","Химки","Мытищи","Королёв","Люберцы","Красногорск","Одинцово","Домодедово","Коломна","Сергиев Посад","Электросталь"],
+
+"Ленинградская область":["Гатчина","Всеволожск","Выборг","Сосновый Бор","Тихвин"],
+
+"Краснодарский край":["Краснодар","Сочи","Новороссийск","Анапа","Геленджик","Армавир"],
+
+"Республика Татарстан":["Казань","Набережные Челны","Альметьевск","Нижнекамск"],
+
+"Свердловская область":["Екатеринбург","Нижний Тагил","Каменск-Уральский"],
+
+"Новосибирская область":["Новосибирск","Бердск","Искитим"],
+
+"Ростовская область":["Ростов-на-Дону","Таганрог","Шахты","Батайск"],
+
+"Самарская область":["Самара","Тольятти","Сызрань"],
+
+"Нижегородская область":["Нижний Новгород","Дзержинск","Арзамас"],
+
+"Республика Башкортостан":["Уфа","Стерлитамак","Салават"],
+
+"Челябинская область":["Челябинск","Магнитогорск","Златоуст"],
+
+"Красноярский край":["Красноярск","Норильск","Ачинск"],
+
+"Пермский край":["Пермь","Березники","Соликамск"],
+
+"Воронежская область":["Воронеж","Борисоглебск"],
+
+"Волгоградская область":["Волгоград","Волжский","Камышин"],
+
+"Омская область":["Омск","Тара"],
+
+"Тюменская область":["Тюмень","Тобольск","Ишим"],
+
+"Иркутская область":["Иркутск","Братск","Ангарск"],
+
+"Приморский край":["Владивосток","Уссурийск","Находка"],
+
+"Хабаровский край":["Хабаровск","Комсомольск-на-Амуре"],
+
+"Ставропольский край":["Ставрополь","Пятигорск","Кисловодск","Ессентуки"],
+
+"Республика Крым":["Симферополь","Севастополь","Ялта","Керчь","Евпатория"],
+
+"Другой регион":["Другой город"]
+
+};
+
+const categories = Object.keys(catalog);
+
+let selected = "Все";
+
+let ads = JSON.parse(localStorage.getItem("market_ads") || "[]");
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+
+return String(value ?? "").replace(/[&<>"']/g, c => ({
+
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+
+}[c]));
+
+}
+
+function fillSelect(id, values, placeholder) {
+
+const el = $(id);
+
+el.innerHTML = `<option value="">${placeholder}</option>` +
+
+values.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+
+}
+
+function fillRegions() {
+
+fillSelect("region",Object.keys(regions),"Выберите регион");
+
+}
+
+function updateCities() {
+
+const region=$("region").value;
+
+const cities=regions[region]||[];
+
+fillSelect("city",cities,"Выберите город");
+
+$("city").disabled=!region;
+
+}
+
+$("region").addEventListener("change",updateCities);
+
+function renderCats() {
+
+$("categories").innerHTML = ["Все",...categories].map(c =>
+
+`<button class="cat ${selected===c?"active":""}" onclick="selected=${JSON.stringify(c)};render()">${escapeHTML(c)}</button>`
+
+).join("");
+
+fillSelect("category", categories, "Выберите категорию");
+
+}
+
+function updateCatalog() {
+
+const cat = $("category").value;
+
+const kindWrap = $("kindWrap");
+
+const brandWrap = $("brandWrap");
+
+const modelWrap = $("modelWrap");
+
+[kindWrap,brandWrap,modelWrap].forEach(x=>x.classList.add("hidden"));
+
+fillSelect("kind", [], "Сначала выберите категорию");
+
+fillSelect("brand", [], "Сначала выберите тип");
+
+fillSelect("model", [], "Сначала выберите бренд");
+
+if (!catalog[cat]) return;
+
+fillSelect("kind", Object.keys(catalog[cat]), "Выберите тип");
+
+kindWrap.classList.remove("hidden");
+
+}
+
+function updateBrands() {
+
+const cat=$("category").value;
+
+const kind=$("kind").value;
+
+$("brandWrap").classList.add("hidden");
+
+$("modelWrap").classList.add("hidden");
+
+if (!catalog[cat]?.[kind]) return;
+
+fillSelect("brand",Object.keys(catalog[cat][kind]),"Выберите бренд / марку");
+
+$("brandWrap").classList.remove("hidden");
+
+}
+
+function updateModels() {
+
+const cat=$("category").value;
+
+const kind=$("kind").value;
+
+const brand=$("brand").value;
+
+$("modelWrap").classList.add("hidden");
+
+const models=catalog[cat]?.[kind]?.[brand];
+
+if (!models) return;
+
+fillSelect("model",models,"Выберите модель");
+
+$("modelWrap").classList.remove("hidden");
+
+}
+
+$("category").addEventListener("change",updateCatalog);
+
+$("kind").addEventListener("change",updateBrands);
+
+$("brand").addEventListener("change",updateModels);
+
+$("model").addEventListener("change",()=>{
+
+const m=$("model").value;
+
+if(m && !$("title").value) $("title").value=m;
+
+});
+
+function render() {
+
+renderCats();
+
+const query=$("search").value.trim().toLowerCase();
+
+const all=[...ads];
+
+const filtered=all.filter(a=>
+
+(selected==="Все"||a.category===selected) &&
+
+[a.title,a.brand,a.model,a.kind,a.city,a.region,a.description].join(" ").toLowerCase().includes(query)
+
+);
+
+$("count").textContent=filtered.length+" шт.";
+
+$("items").innerHTML=filtered.length ? filtered.map(a=>`
+
+<article class="card">
+
+<div class="photo">${a.category==="Транспорт"?"🚗":a.category==="Электроника"?"📱":a.category==="Одежда"?"👟":"📦"}</div>
+
+<div class="info">
+
+<div class="name">${escapeHTML(a.title)}</div>
+
+<div class="price">${Number(a.price).toLocaleString("ru-RU")} ₽</div>
+
+<div class="meta">${escapeHTML([a.brand,a.model].filter(Boolean).join(" · "))}<br>${escapeHTML([a.city,a.region].filter(Boolean).join(", "))} · ${escapeHTML(a.category)}</div>
+
+</div>
+
+</article>
+
+`).join("") : `
+
+<div class="empty">Пока нет объявлений. Разместите первое или измените запрос.</div>
+
+`;
+
+}
+
+function openForm() {
+
+$("modal").style.display="flex";
+
+$("form").reset();
+
+["kindWrap","brandWrap","modelWrap"].forEach(id=>
+
+$(id).classList.add("hidden")
+
+);
+
+fillSelect("category",categories,"Выберите категорию");
+
+fillRegions();
+
+$("city").innerHTML='<option value="">Сначала выберите регион</option>';
+
+$("city").disabled=true;
+
+}
+
+function closeForm() {
+
+$("modal").style.display="none";
+
+}
+
+$("form").addEventListener("submit",e=>{
+
+e.preventDefault();
+
+const cat=$("category").value;
+
+const kind=$("kind").value;
+
+const brand=$("brand").value;
+
+const model=$("model").value;
+
+if(!cat) {
+
+alert("Выберите категорию");
+
+return;
+
+}
+
+if(catalog[cat] && (!kind || !brand || !model)) {
+
+alert("Выберите тип, бренд и модель. Если точной модели нет, выберите ближайший вариант и уточните название в объявлении.");
+
+return;
+
+}
+
+if(!$("region").value || !$("city").value) {
+
+alert("Выберите регион и город");
+
+return;
+
+}
+
+const ad={
+
+title:$("title").value.trim() || [brand,model].filter(Boolean).join(" "),
+
+price:Number($("price").value),
+
+category:cat,
+
+kind,
+
+brand,
+
+model,
+
+region:$("region").value,
+
+city:$("city").value,
+
+description:$("description").value.trim(),
+
+createdAt:new Date().toISOString()
+
+};
+
+ads.unshift(ad);
+
+localStorage.setItem("market_ads",JSON.stringify(ads));
+
+closeForm();
+
+render();
+
+});
+
+fillRegions();
 
 render();
 
