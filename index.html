@@ -1,0 +1,251 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>MARKET — Маркетплейс</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f5f6f8;color:#20242c;font-family:Arial,sans-serif}
+
+header{background:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee}
+
+.logo{font-size:25px;font-weight:900;color:#2764e7}
+
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer}
+
+.primary{background:#2764e7;color:white}
+
+main{max-width:1050px;margin:auto;padding:24px 16px}
+
+h1{font-size:29px;margin:15px 0 8px}
+
+.sub{color:#777;margin-bottom:22px}
+
+.search{display:flex;gap:8px;margin:20px 0}
+
+input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}
+
+.categories{display:flex;gap:9px;overflow-x:auto;padding:5px 0 18px}
+
+.cat{background:white;border:1px solid #e5e5e5;white-space:nowrap}
+
+.cat.active{background:#2764e7;color:white}
+
+.section{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #eee}
+
+.photo{height:125px;background:#e9edf5;display:flex;align-items:center;justify-content:center;font-size:43px}
+
+.info{padding:12px}
+
+.price{font-size:19px;font-weight:bold;margin:7px 0}
+
+.name{font-size:15px;min-height:35px}
+
+.city{font-size:12px;color:#888;margin-top:8px}
+
+.empty{padding:30px;text-align:center;color:#888;grid-column:1/-1;background:white;border-radius:12px}
+
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+
+.panel{background:white;border-radius:16px;padding:20px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+
+.panel h2{margin-top:0}
+
+.panel input,.panel textarea,.panel select{margin:7px 0 12px}
+
+.close{float:right;background:#eee}
+
+footer{text-align:center;color:#888;padding:35px;font-size:13px}
+
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:170px}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="logo">MARKET</div>
+
+ <button class="primary" onclick="openForm()">+ Продать</button>
+
+</header>
+
+<main>
+
+ <h1>Покупай и продавай легко</h1>
+
+ <div class="sub">Миллионы возможностей в одном месте</div>
+
+ <div class="search">
+
+  <input id="search" placeholder="Что ищем?" oninput="render()">
+
+  <button class="primary" onclick="render()">Найти</button>
+
+ </div>
+
+ <div class="categories" id="categories"></div>
+
+ <div class="section">
+
+  <h2>Свежие объявления</h2>
+
+  <span id="count"></span>
+
+ </div>
+
+ <div class="grid" id="items"></div>
+
+</main>
+
+<footer>MARKET — площадка объявлений</footer>
+
+<div class="modal" id="modal">
+
+ <div class="panel">
+
+  <button class="close" onclick="closeForm()">✕</button>
+
+  <h2>Новое объявление</h2>
+
+  <form id="form">
+
+   <label>Название товара</label>
+
+   <input id="title" required placeholder="Например, iPhone 14">
+
+   <label>Цена в рублях</label>
+
+   <input id="price" type="number" min="1" required placeholder="50000">
+
+   <label>Категория</label>
+
+   <select id="category"></select>
+
+   <label>Город</label>
+
+   <input id="city" required placeholder="Москва">
+
+   <label>Описание</label>
+
+   <textarea id="description" rows="3" placeholder="Расскажите о товаре"></textarea>
+
+   <button class="primary" style="width:100%">Опубликовать</button>
+
+  </form>
+
+ </div>
+
+</div>
+
+<script>
+
+const cats=["Все","Электроника","Транспорт","Недвижимость","Одежда","Дом и сад","Детское","Работа","Услуги","Другое"];
+
+let selected="Все";
+
+let ads=JSON.parse(localStorage.getItem("market_ads")||"[]");
+
+const demo=[
+
+ {title:"iPhone 14 Pro",price:55000,category:"Электроника",city:"Москва",icon:"📱"},
+
+ {title:"MacBook Air",price:72000,category:"Электроника",city:"Санкт-Петербург",icon:"💻"},
+
+ {title:"Велосипед",price:12000,category:"Транспорт",city:"Казань",icon:"🚲"},
+
+ {title:"Кроссовки Nike",price:6500,category:"Одежда",city:"Москва",icon:"👟"}
+
+];
+
+function save(){localStorage.setItem("market_ads",JSON.stringify(ads))}
+
+function renderCats(){
+
+ categories.innerHTML=cats.map(c=>`<button class="cat ${selected===c?'active':''}" onclick="selected='${c}';render()">${c}</button>`).join("");
+
+ category.innerHTML=cats.slice(1).map(c=>`<option>${c}</option>`).join("");
+
+}
+
+function render(){
+
+ renderCats();
+
+ let all=[...ads,...demo];
+
+ let q=search.value.toLowerCase();
+
+ let filtered=all.filter(a=>(selected==="Все"||a.category===selected)&&a.title.toLowerCase().includes(q));
+
+ count.textContent=filtered.length+" шт.";
+
+ items.innerHTML=filtered.length?filtered.map(a=>`
+
+ <div class="card">
+
+ <div class="photo">${a.icon||"📦"}</div>
+
+ <div class="info">
+
+ <div class="name">${escapeHTML(a.title)}</div>
+
+ <div class="price">${Number(a.price).toLocaleString("ru-RU")} ₽</div>
+
+ <div class="city">${escapeHTML(a.city)} · ${escapeHTML(a.category)}</div>
+
+ </div></div>`).join(""):'<div class="empty">Объявлений пока нет. Попробуйте другой запрос.</div>';
+
+}
+
+function escapeHTML(s){
+
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+}
+
+function openForm(){modal.style.display="flex"}
+
+function closeForm(){modal.style.display="none"}
+
+form.onsubmit=e=>{
+
+ e.preventDefault();
+
+ ads.unshift({
+
+ title:title.value,price:Number(price.value),category:category.value,
+
+ city:city.value,description:description.value,icon:"📦"
+
+ });
+
+ save();form.reset();closeForm();render();
+
+};
+
+render();
+
+</script>
+
+</body>
+
+</html>
