@@ -18,669 +18,137 @@
 
 <style>
 
-:root {
-
-  --blue:#2864e8;
-
-  --ink:#202638;
-
-  --muted:#7b8495;
-
-  --line:#e7eaf0;
-
-  --bg:#f5f7fb;
-
-  --green:#159b65;
-
-  --red:#df4545;
-
-}
+:root{--blue:#2864e8;--ink:#202638;--muted:#7b8495;--line:#e7eaf0;--bg:#f5f7fb;--green:#159b65;--red:#df4545}
 
 *{box-sizing:border-box}
 
-body {
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 
-  margin:0;
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
 
-  background:var(--bg);
+button:disabled{opacity:.6;cursor:not-allowed}
 
-  color:var(--ink);
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #dfe4ed;border-radius:11px;font-size:16px;background:#fff;color:var(--ink);outline:none;font-family:inherit}
 
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864e81a}
 
-}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px max(14px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
 
-button {
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--blue);cursor:pointer}
 
-  border:0;
+.header-actions{display:flex;gap:7px;align-items:center}
 
-  border-radius:11px;
+.primary{background:var(--blue);color:#fff}.secondary{background:#eef2ff;color:#244fbd}.light{background:#f0f2f6;color:var(--ink)}.danger{background:#fff0f0;color:var(--red)}.success{background:#e8f8f0;color:#138653}
 
-  padding:12px 16px;
+main{max-width:1080px;margin:auto;padding:22px 16px 40px}
 
-  font-weight:700;
+h1{font-size:clamp(25px,5vw,34px);margin:12px 0 7px;letter-spacing:-.7px}
 
-  font-size:14px;
+.sub{color:var(--muted);margin-bottom:20px}
 
-  cursor:pointer;
+.search{display:flex;gap:8px;margin:18px 0}
 
-}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}
 
-button:disabled {opacity:.6;cursor:not-allowed}
+.cat{background:#fff;border:1px solid var(--line);white-space:nowrap}
 
-input,select,textarea {
+.cat.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 
-  width:100%;
+.section{display:flex;justify-content:space-between;align-items:center;margin:16px 0;gap:10px}
 
-  padding:13px 14px;
+.section h2{font-size:20px;margin:0}
 
-  border:1px solid #dfe4ed;
+#count{font-size:13px;color:var(--muted)}
 
-  border-radius:11px;
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
-  font-size:16px;
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
 
-  background:#fff;
+.card:active{transform:scale(.985)}
 
-  color:var(--ink);
+.photo{height:145px;background:linear-gradient(135deg,#eaf0ff,#f5f7fb);display:flex;align-items:center;justify-content:center;font-size:45px;overflow:hidden}
 
-  outline:none;
+.photo img{width:100%;height:100%;object-fit:cover}
 
-  font-family:inherit;
+.info{padding:12px}
 
-}
+.name{font-size:15px;font-weight:700;min-height:38px;line-height:1.35}
 
-input:focus,select:focus,textarea:focus {
+.price{font-size:19px;font-weight:850;margin:8px 0}
 
-  border-color:var(--blue);
+.meta{font-size:12px;color:var(--muted);line-height:1.5}
 
-  box-shadow:0 0 0 3px #2864e81a;
+.status{display:inline-block;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:700;background:#e8f8f0;color:#138653;margin-top:7px}
 
-}
+.status.sold{background:#f0f2f6;color:#737b8b}
 
-header {
+.empty{padding:28px 15px;text-align:center;color:var(--muted);grid-column:1/-1;background:#fff;border-radius:13px}
 
-  position:sticky;
+.modal{display:none;position:fixed;inset:0;background:#11182799;z-index:10;align-items:flex-end;justify-content:center;padding:0}
 
-  top:0;
+.panel{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:560px;max-height:94vh;overflow:auto}
 
-  z-index:5;
+.panel h2{margin:3px 0 18px;font-size:22px}
 
-  background:#fff;
+.panel label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
 
-  border-bottom:1px solid var(--line);
+.field{margin-bottom:12px}
 
-  padding:12px max(14px,calc((100% - 1080px)/2));
+.close{float:right;background:#f0f2f6;padding:8px 12px}
 
-  display:flex;
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
 
-  align-items:center;
+.hidden{display:none!important}
 
-  justify-content:space-between;
+.detail-price{font-size:27px;font-weight:900;margin:12px 0}
 
-  gap:10px;
+.detail-description{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;background:#f7f8fb;border-radius:12px;padding:14px;margin:12px 0}
 
-}
+.detail-photo{height:240px;border-radius:14px;background:#edf1fa;display:flex;align-items:center;justify-content:center;font-size:65px;overflow:hidden;margin:10px 0}
 
-.logo {
+.detail-photo img{width:100%;height:100%;object-fit:contain;background:#f5f7fb}
 
-  font-size:25px;
+.seller-box{display:flex;align-items:center;gap:12px;padding:13px;background:#f5f7fb;border-radius:13px;margin:15px 0}
 
-  font-weight:900;
+.avatar{width:48px;height:48px;border-radius:50%;background:#e5ebff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--blue);overflow:hidden;flex-shrink:0}
 
-  letter-spacing:-1px;
+.avatar img{width:100%;height:100%;object-fit:cover}
 
-  color:var(--blue);
+.seller-name{font-weight:800}.seller-caption{font-size:12px;color:var(--muted);margin-top:3px}
 
-  cursor:pointer;
+.profile-top{display:flex;gap:14px;align-items:center;margin:10px 0 20px}
 
-}
+.profile-top .avatar{width:72px;height:72px;font-size:28px}
 
-.header-actions {
+.message-list{height:350px;overflow:auto;background:#f5f7fb;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;margin:12px 0}
 
-  display:flex;
+.message{max-width:85%;padding:10px 12px;border-radius:13px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;font-size:14px}
 
-  gap:7px;
+.message.mine{background:#dfe9ff;align-self:flex-end}
 
-  align-items:center;
+.message-time{font-size:10px;color:var(--muted);margin-top:5px;text-align:right}
 
-}
+.chat-send{display:flex;gap:7px}.chat-send input{min-width:0}
 
-.primary {background:var(--blue);color:#fff}
+.my-ad{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 
-.secondary {background:#eef2ff;color:#244fbd}
+.my-ad-thumb{width:65px;height:65px;border-radius:10px;object-fit:cover;background:#edf1fa;flex-shrink:0}
 
-.light {background:#f0f2f6;color:var(--ink)}
+.my-ad-info{flex:1;min-width:0}.my-ad-info strong{display:block;overflow-wrap:anywhere}.my-ad-info small{color:var(--muted)}
 
-.danger {background:#fff0f0;color:var(--red)}
+.my-ad-actions{display:flex;flex-direction:column;gap:5px}.my-ad-actions button{padding:8px;font-size:12px}
 
-.success {background:#e8f8f0;color:#138653}
+.profile-form{margin-top:15px}
 
-main {
+.upload-preview{width:100%;max-height:220px;object-fit:contain;background:#f2f4f8;border-radius:12px;margin-top:10px}
 
-  max-width:1080px;
+.profile-preview{width:85px;height:85px;object-fit:cover;border-radius:50%;background:#edf1fa;margin-top:10px}
 
-  margin:auto;
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
-  padding:22px 16px 40px;
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:175px}.modal{align-items:center;padding:16px}.panel{border-radius:18px}}
 
-}
-
-h1 {
-
-  font-size:clamp(25px,5vw,34px);
-
-  margin:12px 0 7px;
-
-  letter-spacing:-.7px;
-
-}
-
-.sub {color:var(--muted);margin-bottom:20px}
-
-.search {display:flex;gap:8px;margin:18px 0}
-
-.categories {
-
-  display:flex;
-
-  gap:8px;
-
-  overflow:auto;
-
-  padding:4px 0 16px;
-
-}
-
-.cat {
-
-  background:#fff;
-
-  border:1px solid var(--line);
-
-  white-space:nowrap;
-
-}
-
-.cat.active {
-
-  background:var(--blue);
-
-  color:#fff;
-
-  border-color:var(--blue);
-
-}
-
-.section {
-
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  margin:16px 0;
-
-  gap:10px;
-
-}
-
-.section h2 {font-size:20px;margin:0}
-
-#count {font-size:13px;color:var(--muted)}
-
-.grid {
-
-  display:grid;
-
-  grid-template-columns:repeat(2,minmax(0,1fr));
-
-  gap:12px;
-
-}
-
-.card {
-
-  background:#fff;
-
-  border:1px solid var(--line);
-
-  border-radius:15px;
-
-  overflow:hidden;
-
-  cursor:pointer;
-
-  transition:transform .15s,box-shadow .15s;
-
-}
-
-.card:active {transform:scale(.985)}
-
-.photo {
-
-  height:125px;
-
-  background:linear-gradient(135deg,#eaf0ff,#f5f7fb);
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  font-size:45px;
-
-  overflow:hidden;
-
-}
-
-.photo img {
-
-  width:100%;
-
-  height:100%;
-
-  object-fit:cover;
-
-}
-
-.info {padding:12px}
-
-.name {
-
-  font-size:15px;
-
-  font-weight:700;
-
-  min-height:38px;
-
-  line-height:1.35;
-
-}
-
-.price {font-size:19px;font-weight:850;margin:8px 0}
-
-.meta {
-
-  font-size:12px;
-
-  color:var(--muted);
-
-  line-height:1.5;
-
-}
-
-.status {
-
-  display:inline-block;
-
-  padding:5px 8px;
-
-  border-radius:7px;
-
-  font-size:11px;
-
-  font-weight:700;
-
-  background:#e8f8f0;
-
-  color:#138653;
-
-  margin-top:7px;
-
-}
-
-.status.sold {background:#f0f2f6;color:#737b8b}
-
-.empty {
-
-  padding:28px 15px;
-
-  text-align:center;
-
-  color:var(--muted);
-
-  grid-column:1/-1;
-
-  background:#fff;
-
-  border-radius:13px;
-
-}
-
-.nav {
-
-  display:flex;
-
-  gap:8px;
-
-  overflow:auto;
-
-  margin:15px 0;
-
-}
-
-.nav button {white-space:nowrap}
-
-.modal {
-
-  display:none;
-
-  position:fixed;
-
-  inset:0;
-
-  background:#11182799;
-
-  z-index:10;
-
-  align-items:flex-end;
-
-  justify-content:center;
-
-  padding:0;
-
-}
-
-.panel {
-
-  background:#fff;
-
-  border-radius:20px 20px 0 0;
-
-  padding:20px;
-
-  width:100%;
-
-  max-width:560px;
-
-  max-height:94vh;
-
-  overflow:auto;
-
-}
-
-.panel h2 {margin:3px 0 18px;font-size:22px}
-
-.panel label {
-
-  display:block;
-
-  font-size:13px;
-
-  font-weight:700;
-
-  margin:10px 0 5px;
-
-}
-
-.field {margin-bottom:12px}
-
-.close {
-
-  float:right;
-
-  background:#f0f2f6;
-
-  padding:8px 12px;
-
-}
-
-.hint {font-size:12px;color:var(--muted);margin-top:5px}
-
-.hidden {display:none!important}
-
-.detail-price {
-
-  font-size:27px;
-
-  font-weight:900;
-
-  margin:12px 0;
-
-}
-
-.detail-description {
-
-  white-space:pre-wrap;
-
-  line-height:1.6;
-
-  overflow-wrap:anywhere;
-
-  background:#f7f8fb;
-
-  border-radius:12px;
-
-  padding:14px;
-
-  margin:12px 0;
-
-}
-
-.detail-photo {
-
-  height:210px;
-
-  border-radius:14px;
-
-  background:#edf1fa;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  font-size:65px;
-
-  overflow:hidden;
-
-  margin:10px 0;
-
-}
-
-.detail-photo img {width:100%;height:100%;object-fit:cover}
-
-.seller-box {
-
-  display:flex;
-
-  align-items:center;
-
-  gap:12px;
-
-  padding:13px;
-
-  background:#f5f7fb;
-
-  border-radius:13px;
-
-  margin:15px 0;
-
-}
-
-.avatar {
-
-  width:48px;
-
-  height:48px;
-
-  border-radius:50%;
-
-  background:#e5ebff;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  font-size:22px;
-
-  font-weight:800;
-
-  color:var(--blue);
-
-  overflow:hidden;
-
-  flex-shrink:0;
-
-}
-
-.avatar img {width:100%;height:100%;object-fit:cover}
-
-.seller-name {font-weight:800}
-
-.seller-caption {font-size:12px;color:var(--muted);margin-top:3px}
-
-.profile-top {
-
-  display:flex;
-
-  gap:14px;
-
-  align-items:center;
-
-  margin:10px 0 20px;
-
-}
-
-.profile-top .avatar {width:68px;height:68px;font-size:28px}
-
-.message-list {
-
-  height:350px;
-
-  overflow:auto;
-
-  background:#f5f7fb;
-
-  border-radius:13px;
-
-  padding:12px;
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:9px;
-
-  margin:12px 0;
-
-}
-
-.message {
-
-  max-width:85%;
-
-  padding:10px 12px;
-
-  border-radius:13px;
-
-  background:#fff;
-
-  align-self:flex-start;
-
-  overflow-wrap:anywhere;
-
-  font-size:14px;
-
-}
-
-.message.mine {
-
-  background:#dfe9ff;
-
-  align-self:flex-end;
-
-}
-
-.message-time {
-
-  font-size:10px;
-
-  color:var(--muted);
-
-  margin-top:5px;
-
-  text-align:right;
-
-}
-
-.chat-send {display:flex;gap:7px}
-
-.chat-send input {min-width:0}
-
-.my-ad {
-
-  display:flex;
-
-  align-items:center;
-
-  gap:10px;
-
-  padding:12px 0;
-
-  border-bottom:1px solid var(--line);
-
-}
-
-.my-ad-info {flex:1;min-width:0}
-
-.my-ad-info strong {display:block;overflow-wrap:anywhere}
-
-.my-ad-info small {color:var(--muted)}
-
-.my-ad-actions {
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:5px;
-
-}
-
-.my-ad-actions button {padding:8px;font-size:12px}
-
-.profile-form {margin-top:15px}
-
-footer {
-
-  text-align:center;
-
-  color:var(--muted);
-
-  padding:25px;
-
-  font-size:12px;
-
-}
-
-@media(min-width:650px) {
-
-  .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
-
-  .photo {height:165px}
-
-  .modal {align-items:center;padding:16px}
-
-  .panel {border-radius:18px}
-
-}
-
-@media(max-width:420px) {
-
-  header {padding:10px}
-
-  .logo {font-size:21px}
-
-  .header-actions button {padding:10px;font-size:12px}
-
-}
+@media(max-width:420px){header{padding:10px}.logo{font-size:21px}.header-actions button{padding:9px 10px;font-size:11px}}
 
 </style>
 
@@ -693,6 +161,8 @@ footer {
   <div class="logo" id="homeButton">MARKET</div>
 
   <div class="header-actions">
+
+    <button class="light" id="profileButton" type="button">👤 Профиль</button>
 
     <button class="secondary" id="myAdsButton" type="button">Мои объявления</button>
 
@@ -804,11 +274,7 @@ footer {
 
         <label for="city">Город</label>
 
-        <select id="city" required disabled>
-
-          <option value="">Сначала выберите регион</option>
-
-        </select>
+        <select id="city" required disabled><option value="">Сначала выберите регион</option></select>
 
       </div>
 
@@ -820,11 +286,21 @@ footer {
 
       </div>
 
-      <button class="primary" id="submitButton" type="submit" style="width:100%;margin-top:5px">
+      <div class="field">
 
-        Опубликовать объявление
+        <label for="adPhoto">Фотография объявления</label>
 
-      </button>
+        <input id="adPhoto" type="file" accept="image/*">
+
+        <div class="hint">Можно загрузить фотографию товара. Максимальный размер — 8 МБ.</div>
+
+        <img id="adPhotoPreview" class="upload-preview hidden" alt="Предпросмотр фотографии">
+
+        <button class="light hidden" id="removeAdPhoto" type="button" style="margin-top:8px">Убрать выбранную фотографию</button>
+
+      </div>
+
+      <button class="primary" id="submitButton" type="submit" style="width:100%;margin-top:5px">Опубликовать объявление</button>
 
     </form>
 
@@ -848,7 +324,7 @@ footer {
 
 </div>
 
-<!-- Профиль -->
+<!-- Профиль продавца -->
 
 <div class="modal" id="profileModal">
 
@@ -856,7 +332,7 @@ footer {
 
     <button class="close" id="closeProfileButton" type="button">✕</button>
 
-    <h2>Профиль продавца</h2>
+    <h2 id="profileHeading">Профиль продавца</h2>
 
     <div id="profileContent"></div>
 
@@ -884,17 +360,15 @@ footer {
 
       <input id="profileTelegram" maxlength="50" placeholder="Например, my_username">
 
-      <label for="profileAvatar">Ссылка на аватар</label>
+      <label for="profileAvatarFile">Фотография профиля</label>
 
-      <input id="profileAvatar" type="url" placeholder="https://...">
+      <input id="profileAvatarFile" type="file" accept="image/*">
 
-      <div class="hint">Укажите ссылку на изображение, если хотите добавить фотографию профиля.</div>
+      <img id="profileAvatarPreview" class="profile-preview hidden" alt="Аватар">
 
-      <button class="primary" id="saveProfileButton" type="submit" style="width:100%;margin-top:16px">
+      <div class="hint">Выберите фотографию с устройства. Она будет загружена в профиль.</div>
 
-        Сохранить профиль
-
-      </button>
+      <button class="primary" id="saveProfileButton" type="submit" style="width:100%;margin-top:16px">Сохранить профиль</button>
 
     </form>
 
@@ -944,285 +418,297 @@ footer {
 
 <script>
 
+/* =========================
+
+   КАТАЛОГ — СОХРАНЁН
+
+========================= */
+
 const catalog = {
 
-"Электроника": {
+"Электроника":{
 
-"Смартфоны": {
+"Смартфоны":{
 
-"Apple": ["iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone 12","iPhone 12 mini","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13","iPhone 13 mini","iPhone 13 Pro","iPhone 13 Pro Max","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max"],
+"Apple":["iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone 12","iPhone 12 mini","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13","iPhone 13 mini","iPhone 13 Pro","iPhone 13 Pro Max","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max"],
 
-"Samsung": ["Galaxy A14","Galaxy A15","Galaxy A16","Galaxy A34","Galaxy A35","Galaxy A54","Galaxy A55","Galaxy S21","Galaxy S22","Galaxy S23","Galaxy S24","Galaxy S25","Galaxy Z Flip","Galaxy Z Fold"],
+"Samsung":["Galaxy A14","Galaxy A15","Galaxy A16","Galaxy A34","Galaxy A35","Galaxy A54","Galaxy A55","Galaxy S21","Galaxy S22","Galaxy S23","Galaxy S24","Galaxy S25","Galaxy Z Flip","Galaxy Z Fold"],
 
-"Xiaomi": ["Redmi 12","Redmi 13","Redmi Note 12","Redmi Note 13","Redmi Note 14","Xiaomi 13","Xiaomi 14","Xiaomi 15","POCO X6","POCO X7"],
+"Xiaomi":["Redmi 12","Redmi 13","Redmi Note 12","Redmi Note 13","Redmi Note 14","Xiaomi 13","Xiaomi 14","Xiaomi 15","POCO X6","POCO X7"],
 
-"HONOR": ["X7","X8","X9","90","200","Magic 6","Magic 7"],
+"HONOR":["X7","X8","X9","90","200","Magic 6","Magic 7"],
 
-"Huawei": ["P30","P40","P50","P60","Mate 40","Mate 50","Mate 60","Nova 11","Nova 12"],
+"Huawei":["P30","P40","P50","P60","Mate 40","Mate 50","Mate 60","Nova 11","Nova 12"],
 
-"realme": ["C55","C67","12","12 Pro","13","GT 6"],
+"realme":["C55","C67","12","12 Pro","13","GT 6"],
 
-"Google": ["Pixel 7","Pixel 7 Pro","Pixel 8","Pixel 8 Pro","Pixel 9","Pixel 9 Pro"]
-
-},
-
-"Ноутбуки": {
-
-"Apple": ["MacBook Air M1","MacBook Air M2","MacBook Air M3","MacBook Air M4","MacBook Pro 14","MacBook Pro 16"],
-
-"ASUS": ["VivoBook","ZenBook","ROG","TUF Gaming"],
-
-"Lenovo": ["IdeaPad","ThinkPad","Legion","Yoga"],
-
-"HP": ["Pavilion","ProBook","EliteBook","Victus","Omen"],
-
-"Acer": ["Aspire","Swift","Nitro","Predator"],
-
-"Dell": ["Inspiron","XPS","Latitude","G Series"]
+"Google":["Pixel 7","Pixel 7 Pro","Pixel 8","Pixel 8 Pro","Pixel 9","Pixel 9 Pro"]
 
 },
 
-"Планшеты": {
+"Ноутбуки":{
 
-"Apple": ["iPad 9","iPad 10","iPad mini","iPad Air","iPad Pro"],
+"Apple":["MacBook Air M1","MacBook Air M2","MacBook Air M3","MacBook Air M4","MacBook Pro 14","MacBook Pro 16"],
 
-"Samsung": ["Galaxy Tab A","Galaxy Tab S","Galaxy Tab S FE"],
+"ASUS":["VivoBook","ZenBook","ROG","TUF Gaming"],
 
-"Xiaomi": ["Redmi Pad","Xiaomi Pad 6","Xiaomi Pad 7"],
+"Lenovo":["IdeaPad","ThinkPad","Legion","Yoga"],
 
-"HONOR": ["Pad X8","Pad 9","MagicPad"]
+"HP":["Pavilion","ProBook","EliteBook","Victus","Omen"],
 
-},
+"Acer":["Aspire","Swift","Nitro","Predator"],
 
-"Телевизоры": {
-
-"Samsung": ["Crystal UHD","QLED","Neo QLED","OLED"],
-
-"LG": ["UHD","NanoCell","OLED"],
-
-"Xiaomi": ["TV A Pro","TV Q2"],
-
-"Sony": ["BRAVIA"]
+"Dell":["Inspiron","XPS","Latitude","G Series"]
 
 },
 
-"Наушники и аудио": {
+"Планшеты":{
 
-"Apple": ["AirPods 2","AirPods 3","AirPods 4","AirPods Pro","AirPods Max"],
+"Apple":["iPad 9","iPad 10","iPad mini","iPad Air","iPad Pro"],
 
-"Samsung": ["Galaxy Buds FE","Galaxy Buds2 Pro","Galaxy Buds3"],
+"Samsung":["Galaxy Tab A","Galaxy Tab S","Galaxy Tab S FE"],
 
-"Sony": ["WH-1000XM","WF-1000XM"],
+"Xiaomi":["Redmi Pad","Xiaomi Pad 6","Xiaomi Pad 7"],
 
-"JBL": ["Tune","Live","Tour","Flip","Charge"]
+"HONOR":["Pad X8","Pad 9","MagicPad"]
 
 },
 
-"Игровые приставки": {
+"Телевизоры":{
 
-"Sony": ["PlayStation 4","PlayStation 4 Pro","PlayStation 5","PlayStation 5 Slim","PlayStation 5 Pro"],
+"Samsung":["Crystal UHD","QLED","Neo QLED","OLED"],
 
-"Microsoft": ["Xbox One","Xbox Series S","Xbox Series X"],
+"LG":["UHD","NanoCell","OLED"],
 
-"Nintendo": ["Switch","Switch OLED","Switch 2"]
+"Xiaomi":["TV A Pro","TV Q2"],
+
+"Sony":["BRAVIA"]
+
+},
+
+"Наушники и аудио":{
+
+"Apple":["AirPods 2","AirPods 3","AirPods 4","AirPods Pro","AirPods Max"],
+
+"Samsung":["Galaxy Buds FE","Galaxy Buds2 Pro","Galaxy Buds3"],
+
+"Sony":["WH-1000XM","WF-1000XM"],
+
+"JBL":["Tune","Live","Tour","Flip","Charge"]
+
+},
+
+"Игровые приставки":{
+
+"Sony":["PlayStation 4","PlayStation 4 Pro","PlayStation 5","PlayStation 5 Slim","PlayStation 5 Pro"],
+
+"Microsoft":["Xbox One","Xbox Series S","Xbox Series X"],
+
+"Nintendo":["Switch","Switch OLED","Switch 2"]
 
 }
 
 },
 
-"Транспорт": {
+"Транспорт":{
 
-"Легковые автомобили": {
+"Легковые автомобили":{
 
-"Toyota": ["Camry","Corolla","RAV4","Land Cruiser","Prado"],
+"Toyota":["Camry","Corolla","RAV4","Land Cruiser","Prado"],
 
-"Mercedes-Benz": ["A-Class","C-Class","E-Class","S-Class","GLA","GLC","GLE","GLS"],
+"Mercedes-Benz":["A-Class","C-Class","E-Class","S-Class","GLA","GLC","GLE","GLS"],
 
-"BMW": ["1 Series","3 Series","5 Series","7 Series","X3","X5","X6"],
+"BMW":["1 Series","3 Series","5 Series","7 Series","X3","X5","X6"],
 
-"Audi": ["A3","A4","A6","A8","Q3","Q5","Q7"],
+"Audi":["A3","A4","A6","A8","Q3","Q5","Q7"],
 
-"Volkswagen": ["Polo","Golf","Passat","Tiguan","Touareg"],
+"Volkswagen":["Polo","Golf","Passat","Tiguan","Touareg"],
 
-"Hyundai": ["Accent","Elantra","Sonata","Tucson","Santa Fe"],
+"Hyundai":["Accent","Elantra","Sonata","Tucson","Santa Fe"],
 
-"Kia": ["Rio","Cerato","K5","Sportage","Sorento"],
+"Kia":["Rio","Cerato","K5","Sportage","Sorento"],
 
-"LADA": ["Granta","Vesta","Niva","Largus"],
+"LADA":["Granta","Vesta","Niva","Largus"],
 
-"Lexus": ["IS","ES","RX","NX","LX"],
+"Lexus":["IS","ES","RX","NX","LX"],
 
-"Nissan": ["Almera","Qashqai","X-Trail","Pathfinder"],
+"Nissan":["Almera","Qashqai","X-Trail","Pathfinder"],
 
-"Honda": ["Civic","Accord","CR-V"],
+"Honda":["Civic","Accord","CR-V"],
 
-"Ford": ["Focus","Mondeo","Kuga","Explorer"],
+"Ford":["Focus","Mondeo","Kuga","Explorer"],
 
-"Chevrolet": ["Cruze","Malibu","Captiva","Tahoe"],
+"Chevrolet":["Cruze","Malibu","Captiva","Tahoe"],
 
-"Mazda": ["Mazda 3","Mazda 6","CX-5","CX-9"],
+"Mazda":["Mazda 3","Mazda 6","CX-5","CX-9"],
 
-"Skoda": ["Rapid","Octavia","Superb","Kodiaq"]
-
-},
-
-"Мотоциклы": {
-
-"Yamaha": ["YZF-R3","MT-07","MT-09","Tracer"],
-
-"Honda": ["CBR","CB","Africa Twin"],
-
-"BMW": ["G 310","F 800","R 1250 GS"],
-
-"Kawasaki": ["Ninja 400","Ninja 650","Z900"],
-
-"Suzuki": ["GSX-R","V-Strom"]
+"Skoda":["Rapid","Octavia","Superb","Kodiaq"]
 
 },
 
-"Грузовые автомобили": {
+"Мотоциклы":{
 
-"КАМАЗ": ["5490","6520","43118"],
+"Yamaha":["YZF-R3","MT-07","MT-09","Tracer"],
 
-"ГАЗ": ["Газель","Садко"],
+"Honda":["CBR","CB","Africa Twin"],
 
-"Mercedes-Benz": ["Actros","Atego","Axor"],
+"BMW":["G 310","F 800","R 1250 GS"],
 
-"Volvo": ["FH","FM","FL"],
+"Kawasaki":["Ninja 400","Ninja 650","Z900"],
 
-"MAN": ["TGX","TGS","TGM"]
+"Suzuki":["GSX-R","V-Strom"]
 
 },
 
-"Запчасти и аксессуары": {
+"Грузовые автомобили":{
 
-"Универсальные": ["Диски","Шины","Фары","Бамперы","Аксессуары"]
+"КАМАЗ":["5490","6520","43118"],
+
+"ГАЗ":["Газель","Садко"],
+
+"Mercedes-Benz":["Actros","Atego","Axor"],
+
+"Volvo":["FH","FM","FL"],
+
+"MAN":["TGX","TGS","TGM"]
+
+},
+
+"Запчасти и аксессуары":{
+
+"Универсальные":["Диски","Шины","Фары","Бамперы","Аксессуары"]
 
 }
 
 },
 
-"Одежда": {
+"Одежда":{
 
-"Обувь": {
+"Обувь":{
 
-"Nike": ["Air Force 1","Air Max","Dunk","Jordan"],
+"Nike":["Air Force 1","Air Max","Dunk","Jordan"],
 
-"adidas": ["Samba","Gazelle","Ultraboost","Superstar"],
+"adidas":["Samba","Gazelle","Ultraboost","Superstar"],
 
-"New Balance": ["574","530","9060"],
+"New Balance":["574","530","9060"],
 
-"Puma": ["Suede","RS-X"],
+"Puma":["Suede","RS-X"],
 
-"Другой бренд": ["Другая модель"]
-
-},
-
-"Одежда": {
-
-"Nike": ["Футболка","Худи","Куртка","Спортивный костюм"],
-
-"adidas": ["Футболка","Худи","Куртка","Спортивный костюм"],
-
-"Zara": ["Футболка","Джинсы","Куртка"],
-
-"Другой бренд": ["Другая модель"]
+"Другой бренд":["Другая модель"]
 
 },
 
-"Аксессуары": {
+"Одежда":{
 
-"Другой бренд": ["Сумка","Часы","Очки","Ремень","Другое"]
+"Nike":["Футболка","Худи","Куртка","Спортивный костюм"],
+
+"adidas":["Футболка","Худи","Куртка","Спортивный костюм"],
+
+"Zara":["Футболка","Джинсы","Куртка"],
+
+"Другой бренд":["Другая модель"]
+
+},
+
+"Аксессуары":{
+
+"Другой бренд":["Сумка","Часы","Очки","Ремень","Другое"]
 
 }
 
 },
 
-"Дом и сад": {
+"Дом и сад":{
 
-"Бытовая техника": {
+"Бытовая техника":{
 
-"Samsung": ["Холодильник","Стиральная машина","Пылесос"],
+"Samsung":["Холодильник","Стиральная машина","Пылесос"],
 
-"LG": ["Холодильник","Стиральная машина","Телевизор"],
+"LG":["Холодильник","Стиральная машина","Телевизор"],
 
-"Bosch": ["Стиральная машина","Посудомоечная машина"],
+"Bosch":["Стиральная машина","Посудомоечная машина"],
 
-"Другой бренд": ["Другая модель"]
-
-},
-
-"Мебель": {
-
-"IKEA": ["Стол","Стул","Шкаф","Диван"],
-
-"Другой бренд": ["Другая модель"]
+"Другой бренд":["Другая модель"]
 
 },
 
-"Инструменты": {
+"Мебель":{
 
-"Bosch": ["Дрель","Шуруповёрт","Перфоратор"],
+"IKEA":["Стол","Стул","Шкаф","Диван"],
 
-"Makita": ["Дрель","Шуруповёрт","Болгарка"],
+"Другой бренд":["Другая модель"]
 
-"Другой бренд": ["Другая модель"]
+},
+
+"Инструменты":{
+
+"Bosch":["Дрель","Шуруповёрт","Перфоратор"],
+
+"Makita":["Дрель","Шуруповёрт","Болгарка"],
+
+"Другой бренд":["Другая модель"]
 
 }
 
 },
 
-"Недвижимость": {
+"Недвижимость":{
 
-"Тип объекта": {
+"Тип объекта":{
 
-"Недвижимость": ["Квартира","Дом","Комната","Участок","Коммерческая недвижимость"]
-
-}
-
-},
-
-"Детские товары": {
-
-"Тип товара": {
-
-"Детские товары": ["Коляска","Кроватка","Игрушки","Одежда","Автокресло"]
+"Недвижимость":["Квартира","Дом","Комната","Участок","Коммерческая недвижимость"]
 
 }
 
 },
 
-"Работа": {
+"Детские товары":{
 
-"Тип занятости": {
+"Тип товара":{
 
-"Работа": ["Полная занятость","Частичная занятость","Удалённая работа","Подработка"]
-
-}
-
-},
-
-"Услуги": {
-
-"Направление": {
-
-"Услуги": ["Ремонт","Доставка","Красота и здоровье","Обучение","IT и интернет"]
+"Детские товары":["Коляска","Кроватка","Игрушки","Одежда","Автокресло"]
 
 }
 
 },
 
-"Другое": {
+"Работа":{
 
-"Тип товара": {
+"Тип занятости":{
 
-"Другое": ["Другое"]
+"Работа":["Полная занятость","Частичная занятость","Удалённая работа","Подработка"]
+
+}
+
+},
+
+"Услуги":{
+
+"Направление":{
+
+"Услуги":["Ремонт","Доставка","Красота и здоровье","Обучение","IT и интернет"]
+
+}
+
+},
+
+"Другое":{
+
+"Тип товара":{
+
+"Другое":["Другое"]
 
 }
 
 }
 
 };
+
+/* =========================
+
+   РЕГИОНЫ — СОХРАНЕНЫ
+
+========================= */
 
 const regions = {
 
@@ -1278,35 +764,47 @@ const regions = {
 
 };
 
-const SUPABASE_URL = "https://vaxwzkxfzjyywrtjkrqk.supabase.co";
+/* =========================
 
-const SUPABASE_KEY = "sb_publishable_uiEggQ4SAZrH5kRmZwzp5A_6BobTSqh";
+   SUPABASE И ПЕРЕМЕННЫЕ
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+========================= */
 
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://vaxwzkxfzjyywrtjkrqk.supabase.co";
 
-const categories = Object.keys(catalog);
+const SUPABASE_KEY="sb_publishable_uiEggQ4SAZrH5kRmZwzp5A_6BobTSqh";
 
-let selected = "Все";
+const PHOTO_BUCKET="market-photos";
 
-let ads = [];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let myAdsMode = false;
+const $=id=>document.getElementById(id);
 
-let editingAdId = null;
+const categories=Object.keys(catalog);
 
-let currentChat = null;
+let selected="Все";
 
-let chatTimer = null;
+let ads=[];
 
-let currentSeller = null;
+let myAdsMode=false;
 
-let profile = null;
+let editingAdId=null;
 
-function escapeHTML(value) {
+let currentChat=null;
 
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
+let chatTimer=null;
+
+let profile=null;
+
+let selectedAdPhoto=null;
+
+let selectedAvatarPhoto=null;
+
+let currentProfileSellerId=null;
+
+function escapeHTML(value){
+
+  return String(value??"").replace(/[&<>"']/g,c=>({
 
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 
@@ -1314,53 +812,35 @@ function escapeHTML(value) {
 
 }
 
-function formatPrice(value) {
+function formatPrice(value){
 
-  return Number(value || 0).toLocaleString("ru-RU") + " ₽";
-
-}
-
-function showModal(id) {
-
-  $(id).style.display = "flex";
+  return Number(value||0).toLocaleString("ru-RU")+" ₽";
 
 }
 
-function hideModal(id) {
+function showModal(id){$(id).style.display="flex"}
 
-  $(id).style.display = "none";
+function hideModal(id){$(id).style.display="none"}
 
-}
+function fillSelect(id,values,placeholder){
 
-function fillSelect(id,values,placeholder) {
-
-  $(id).innerHTML =
-
-    `<option value="">${escapeHTML(placeholder)}</option>`+
+  $(id).innerHTML=`<option value="">${escapeHTML(placeholder)}</option>`+
 
     values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
 
 }
 
-function getSellerId() {
+function getSellerId(){
 
-  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
 
-  if (tgUser?.id) return "tg_" + tgUser.id;
+  if(tgUser?.id)return "tg_"+tgUser.id;
 
-  let id = localStorage.getItem("market_seller_id");
+  let id=localStorage.getItem("market_seller_id");
 
-  if (!id) {
+  if(!id){
 
-    id = "web_" + (
-
-      window.crypto?.randomUUID
-
-        ? crypto.randomUUID()
-
-        : Date.now() + "_" + Math.random().toString(36).slice(2)
-
-    );
+    id="web_"+(window.crypto?.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2));
 
     localStorage.setItem("market_seller_id",id);
 
@@ -1370,49 +850,159 @@ function getSellerId() {
 
 }
 
-const sellerId = getSellerId();
+const sellerId=getSellerId();
 
-function getTelegramName() {
+function getTelegramName(){
 
-  const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const user=window.Telegram?.WebApp?.initDataUnsafe?.user;
 
-  if (!user) return "";
+  if(!user)return "";
 
   return [user.first_name,user.last_name].filter(Boolean).join(" ");
 
 }
 
-async function loadProfile() {
+/* =========================
 
-  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+   ЗАГРУЗКА ФОТОГРАФИЙ
 
-  const defaultName = getTelegramName() || "Пользователь";
+========================= */
 
-  const defaultTelegram = tgUser?.username || "";
+function validateImage(file){
 
-  const {data,error} = await db
+  if(!file)return false;
 
-    .from("seller_profiles")
+  if(!file.type.startsWith("image/")){
 
-    .select("*")
+    alert("Выберите файл изображения.");
 
-    .eq("seller_id",sellerId)
-
-    .maybeSingle();
-
-  if (error) {
-
-    console.error("Ошибка профиля:",error);
+    return false;
 
   }
 
-  if (data) {
+  if(file.size>8*1024*1024){
 
-    profile = data;
+    alert("Фотография слишком большая. Максимум 8 МБ.");
 
-  } else {
+    return false;
 
-    profile = {
+  }
+
+  return true;
+
+}
+
+async function uploadImage(file,folder){
+
+  if(!validateImage(file))throw new Error("Неподходящий файл изображения.");
+
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+
+  const path=`${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+
+  const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{
+
+    upsert:false,
+
+    contentType:file.type,
+
+    cacheControl:"3600"
+
+  });
+
+  if(error)throw error;
+
+  const {data}=db.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+
+  if(!data?.publicUrl)throw new Error("Не удалось получить ссылку на фотографию.");
+
+  return data.publicUrl;
+
+}
+
+function photoMarkup(url,category){
+
+  if(url){
+
+    return `<img src="${escapeHTML(url)}" alt="Фото объявления" loading="lazy" onerror="this.style.display='none'">`;
+
+  }
+
+  return emojiForCategory(category);
+
+}
+
+function setAdPhotoPreview(file){
+
+  const img=$("adPhotoPreview");
+
+  if(!file){
+
+    img.classList.add("hidden");
+
+    img.removeAttribute("src");
+
+    $("removeAdPhoto").classList.add("hidden");
+
+    return;
+
+  }
+
+  img.src=URL.createObjectURL(file);
+
+  img.classList.remove("hidden");
+
+  $("removeAdPhoto").classList.remove("hidden");
+
+}
+
+function setAvatarPreview(file){
+
+  const img=$("profileAvatarPreview");
+
+  if(!file){
+
+    img.classList.add("hidden");
+
+    img.removeAttribute("src");
+
+    return;
+
+  }
+
+  img.src=URL.createObjectURL(file);
+
+  img.classList.remove("hidden");
+
+}
+
+/* =========================
+
+   ПРОФИЛЬ
+
+========================= */
+
+async function loadProfile(){
+
+  const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
+
+  const defaultName=getTelegramName()||"Пользователь";
+
+  const defaultTelegram=tgUser?.username||"";
+
+  const {data,error}=await db.from("seller_profiles")
+
+    .select("*").eq("seller_id",sellerId).maybeSingle();
+
+  if(error)console.error("Ошибка профиля:",error);
+
+  if(data){
+
+    profile=data;
+
+  }else{
+
+    profile={
 
       seller_id:sellerId,
 
@@ -1424,25 +1014,13 @@ async function loadProfile() {
 
     };
 
-    const {data:created,error:createError} = await db
+    const {data:created,error:createError}=await db.from("seller_profiles")
 
-      .from("seller_profiles")
+      .upsert(profile,{onConflict:"seller_id"}).select().single();
 
-      .upsert(profile,{onConflict:"seller_id"})
+    if(createError)console.error("Не удалось создать профиль:",createError);
 
-      .select()
-
-      .single();
-
-    if (createError) {
-
-      console.error("Не удалось создать профиль:",createError);
-
-    } else {
-
-      profile = created;
-
-    }
+    else profile=created;
 
   }
 
@@ -1450,25 +1028,239 @@ async function loadProfile() {
 
 }
 
-function fillRegions() {
+async function getSeller(id){
+
+  if(!id)return null;
+
+  if(id===sellerId&&profile)return profile;
+
+  const {data,error}=await db.from("seller_profiles")
+
+    .select("*").eq("seller_id",id).maybeSingle();
+
+  if(error)console.error(error);
+
+  return data;
+
+}
+
+function avatarMarkup(url){
+
+  return url
+
+    ?`<img src="${escapeHTML(url)}" alt="Аватар" onerror="this.style.display='none'">`
+
+    :"👤";
+
+}
+
+async function openMyProfile(){
+
+  await loadProfile();
+
+  currentProfileSellerId=sellerId;
+
+  $("profileHeading").textContent="Мой профиль";
+
+  renderProfile(profile,true);
+
+  showModal("profileModal");
+
+}
+
+async function openProfile(id){
+
+  const seller=await getSeller(id);
+
+  currentProfileSellerId=id;
+
+  $("profileHeading").textContent=id===sellerId?"Мой профиль":"Профиль продавца";
+
+  if(!seller){
+
+    $("profileContent").innerHTML='<div class="empty">Профиль продавца не найден.</div>';
+
+    showModal("profileModal");
+
+    return;
+
+  }
+
+  renderProfile(seller,id===sellerId);
+
+  showModal("profileModal");
+
+}
+
+function renderProfile(seller,isOwn){
+
+  const sellerAds=ads.filter(a=>a.seller_id===seller.seller_id&&a.status!=="deleted");
+
+  $("profileContent").innerHTML=`
+
+    <div class="profile-top">
+
+      <div class="avatar">${avatarMarkup(seller.avatar_url)}</div>
+
+      <div>
+
+        <div class="seller-name">${escapeHTML(seller.name||"Пользователь")}</div>
+
+        <div class="seller-caption">${seller.telegram?"@"+escapeHTML(seller.telegram.replace(/^@/,"")):"Пользователь MARKET"}</div>
+
+        <div class="seller-caption">${sellerAds.length} объявлений</div>
+
+      </div>
+
+    </div>
+
+    ${isOwn?`
+
+      <button class="secondary" type="button" id="editOwnProfileButton" style="width:100%;margin-bottom:8px">Настроить профиль</button>
+
+      <button class="light" type="button" id="profileMyAdsButton" style="width:100%;margin-bottom:12px">Мои объявления</button>
+
+    `:""}
+
+    ${seller.telegram?`
+
+      <a href="https://t.me/${encodeURIComponent(seller.telegram.replace(/^@/,""))}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px">
+
+        <button class="secondary" style="width:100%">Открыть Telegram</button>
+
+      </a>`:""}
+
+    <h3>Объявления продавца</h3>
+
+    ${sellerAds.length?sellerAds.map(a=>`
+
+      <div class="my-ad">
+
+        ${a.photo_url?`<img class="my-ad-thumb" src="${escapeHTML(a.photo_url)}" alt="">`:`<div class="my-ad-thumb" style="display:grid;place-items:center;font-size:25px">${emojiForCategory(a.category)}</div>`}
+
+        <div class="my-ad-info">
+
+          <strong>${escapeHTML(a.title)}</strong>
+
+          <small>${formatPrice(a.price)} · ${escapeHTML(a.city||"")} · ${a.status==="sold"?"Продано":"Активно"}</small>
+
+        </div>
+
+        <button class="secondary" type="button" data-profile-ad="${escapeHTML(a.id)}">Открыть</button>
+
+      </div>
+
+    `).join(""):'<div class="empty">Пока нет объявлений.</div>'}
+
+  `;
+
+}
+
+function openEditProfile(){
+
+  $("profileName").value=profile?.name||"";
+
+  $("profileTelegram").value=profile?.telegram||"";
+
+  $("profileAvatarFile").value="";
+
+  selectedAvatarPhoto=null;
+
+  setAvatarPreview(null);
+
+  hideModal("profileModal");
+
+  showModal("editProfileModal");
+
+}
+
+async function saveProfile(e){
+
+  e.preventDefault();
+
+  const updated={
+
+    seller_id:sellerId,
+
+    name:$("profileName").value.trim(),
+
+    telegram:$("profileTelegram").value.trim().replace(/^@/,""),
+
+    avatar_url:profile?.avatar_url||""
+
+  };
+
+  if(!updated.name)return alert("Укажите имя");
+
+  const button=$("saveProfileButton");
+
+  button.disabled=true;
+
+  button.textContent="Сохраняем...";
+
+  try{
+
+    if(selectedAvatarPhoto){
+
+      updated.avatar_url=await uploadImage(selectedAvatarPhoto,"avatars/"+sellerId);
+
+    }
+
+    const {data,error}=await db.from("seller_profiles")
+
+      .upsert(updated,{onConflict:"seller_id"}).select().single();
+
+    if(error)throw error;
+
+    profile=data;
+
+    selectedAvatarPhoto=null;
+
+    hideModal("editProfileModal");
+
+    await openMyProfile();
+
+    alert("Профиль сохранён!");
+
+  }catch(error){
+
+    alert("Ошибка сохранения профиля: "+error.message);
+
+  }finally{
+
+    button.disabled=false;
+
+    button.textContent="Сохранить профиль";
+
+  }
+
+}
+
+/* =========================
+
+   КАТАЛОГ И РЕГИОНЫ
+
+========================= */
+
+function fillRegions(){
 
   fillSelect("region",Object.keys(regions),"Выберите регион");
 
 }
 
-function updateCities() {
+function updateCities(){
 
-  const region = $("region").value;
+  const region=$("region").value;
 
-  fillSelect("city",regions[region] || [],"Выберите город");
+  fillSelect("city",regions[region]||[],"Выберите город");
 
-  $("city").disabled = !region;
+  $("city").disabled=!region;
 
 }
 
-function renderCats() {
+function renderCats(){
 
-  $("categories").innerHTML = ["Все",...categories].map((c,i)=>
+  $("categories").innerHTML=["Все",...categories].map((c,i)=>
 
     `<button type="button" class="cat ${selected===c?"active":""}" data-category-index="${i}">${escapeHTML(c)}</button>`
 
@@ -1476,67 +1268,65 @@ function renderCats() {
 
 }
 
-function emojiForCategory(category) {
+function emojiForCategory(category){
 
-  if (category==="Транспорт") return "🚗";
+  if(category==="Транспорт")return "🚗";
 
-  if (category==="Электроника") return "📱";
+  if(category==="Электроника")return "📱";
 
-  if (category==="Одежда") return "👟";
+  if(category==="Одежда")return "👟";
 
-  if (category==="Дом и сад") return "🏠";
+  if(category==="Дом и сад")return "🏠";
 
-  if (category==="Недвижимость") return "🏢";
+  if(category==="Недвижимость")return "🏢";
 
-  if (category==="Работа") return "💼";
+  if(category==="Работа")return "💼";
 
-  if (category==="Услуги") return "🛠️";
+  if(category==="Услуги")return "🛠️";
 
-  if (category==="Детские товары") return "🧸";
+  if(category==="Детские товары")return "🧸";
 
   return "📦";
 
 }
 
-function render() {
+function render(){
 
   renderCats();
 
-  const query = $("search").value.trim().toLowerCase();
+  const query=$("search").value.trim().toLowerCase();
 
-  let filtered = ads.filter(a=>
+  let filtered=ads.filter(a=>
 
-    (selected==="Все" || a.category===selected) &&
+    (selected==="Все"||a.category===selected)&&
 
-    a.status!=="deleted" &&
+    a.status!=="deleted"&&
 
-    [
+    [a.title,a.brand,a.model,a.kind,a.city,a.region,a.description]
 
-      a.title,a.brand,a.model,a.kind,a.city,a.region,a.description
-
-    ].join(" ").toLowerCase().includes(query)
+      .join(" ").toLowerCase().includes(query)
 
   );
 
-  if (myAdsMode) {
+  if(myAdsMode){
 
-    filtered = filtered.filter(a=>a.seller_id===sellerId);
+    filtered=filtered.filter(a=>a.seller_id===sellerId);
 
-    $("sectionTitle").textContent = "Мои объявления";
+    $("sectionTitle").textContent="Мои объявления";
 
-  } else {
+  }else{
 
-    $("sectionTitle").textContent = "Свежие объявления";
+    $("sectionTitle").textContent="Свежие объявления";
 
   }
 
-  $("count").textContent = filtered.length+" шт.";
+  $("count").textContent=filtered.length+" шт.";
 
-  $("items").innerHTML = filtered.length ? filtered.map(a=>`
+  $("items").innerHTML=filtered.length?filtered.map(a=>`
 
     <article class="card" data-ad-id="${escapeHTML(a.id)}">
 
-      <div class="photo">${emojiForCategory(a.category)}</div>
+      <div class="photo">${photoMarkup(a.photo_url,a.category)}</div>
 
       <div class="info">
 
@@ -1562,43 +1352,45 @@ function render() {
 
     </article>
 
-  `).join("") : `<div class="empty">${myAdsMode?"У вас пока нет объявлений. Нажмите «Разместить».":"Пока нет объявлений. Разместите первое или измените запрос."}</div>`;
+  `).join(""):`<div class="empty">${myAdsMode?"У вас пока нет объявлений. Нажмите «Разместить».":"Пока нет объявлений. Разместите первое или измените запрос."}</div>`;
 
 }
 
-async function loadAds() {
+async function loadAds(){
 
-  $("items").innerHTML = '<div class="empty">Загружаем объявления...</div>';
+  $("items").innerHTML='<div class="empty">Загружаем объявления...</div>';
 
-  try {
+  try{
 
-    const {data,error} = await db
+    const {data,error}=await db.from("market_ads")
 
-      .from("market_ads")
+      .select("*").order("created_at",{ascending:false});
 
-      .select("*")
+    if(error)throw error;
 
-      .order("created_at",{ascending:false});
-
-    if (error) throw error;
-
-    ads = data || [];
+    ads=data||[];
 
     render();
 
-  } catch(error) {
+  }catch(error){
 
     console.error(error);
 
-    $("items").innerHTML = '<div class="empty">Ошибка загрузки: '+escapeHTML(error.message)+'</div>';
+    $("items").innerHTML='<div class="empty">Ошибка загрузки: '+escapeHTML(error.message)+'</div>';
 
   }
 
 }
 
-function updateCatalog() {
+/* =========================
 
-  const cat = $("category").value;
+   ФОРМА ОБЪЯВЛЕНИЯ
+
+========================= */
+
+function updateCatalog(){
+
+  const cat=$("category").value;
 
   ["kindWrap","brandWrap","modelWrap"].forEach(id=>$(id).classList.add("hidden"));
 
@@ -1608,7 +1400,7 @@ function updateCatalog() {
 
   fillSelect("model",[],"Сначала выберите бренд");
 
-  if (!catalog[cat]) return;
+  if(!catalog[cat])return;
 
   fillSelect("kind",Object.keys(catalog[cat]),"Выберите тип");
 
@@ -1616,17 +1408,17 @@ function updateCatalog() {
 
 }
 
-function updateBrands() {
+function updateBrands(){
 
-  const cat = $("category").value;
+  const cat=$("category").value;
 
-  const kind = $("kind").value;
+  const kind=$("kind").value;
 
   $("brandWrap").classList.add("hidden");
 
   $("modelWrap").classList.add("hidden");
 
-  if (!catalog[cat]?.[kind]) return;
+  if(!catalog[cat]?.[kind])return;
 
   fillSelect("brand",Object.keys(catalog[cat][kind]),"Выберите бренд / марку");
 
@@ -1634,19 +1426,19 @@ function updateBrands() {
 
 }
 
-function updateModels() {
+function updateModels(){
 
-  const cat = $("category").value;
+  const cat=$("category").value;
 
-  const kind = $("kind").value;
+  const kind=$("kind").value;
 
-  const brand = $("brand").value;
+  const brand=$("brand").value;
 
   $("modelWrap").classList.add("hidden");
 
-  const models = catalog[cat]?.[kind]?.[brand];
+  const models=catalog[cat]?.[kind]?.[brand];
 
-  if (!models) return;
+  if(!models)return;
 
   fillSelect("model",models,"Выберите модель");
 
@@ -1654,15 +1446,19 @@ function updateModels() {
 
 }
 
-function openForm(ad=null) {
+function openForm(ad=null){
 
   $("form").reset();
 
-  editingAdId = ad?.id || null;
+  editingAdId=ad?.id||null;
 
-  $("formHeading").textContent = ad ? "Редактировать объявление" : "Новое объявление";
+  selectedAdPhoto=null;
 
-  $("submitButton").textContent = ad ? "Сохранить изменения" : "Опубликовать объявление";
+  setAdPhotoPreview(null);
+
+  $("formHeading").textContent=ad?"Редактировать объявление":"Новое объявление";
+
+  $("submitButton").textContent=ad?"Сохранить изменения":"Опубликовать объявление";
 
   fillSelect("category",categories,"Выберите категорию");
 
@@ -1674,33 +1470,41 @@ function openForm(ad=null) {
 
   $("city").disabled=true;
 
-  if (ad) {
+  if(ad){
 
-    $("category").value=ad.category || "";
+    $("category").value=ad.category||"";
 
     updateCatalog();
 
-    $("kind").value=ad.kind || "";
+    $("kind").value=ad.kind||"";
 
     updateBrands();
 
-    $("brand").value=ad.brand || "";
+    $("brand").value=ad.brand||"";
 
     updateModels();
 
-    $("model").value=ad.model || "";
+    $("model").value=ad.model||"";
 
-    $("title").value=ad.title || "";
+    $("title").value=ad.title||"";
 
-    $("price").value=ad.price || "";
+    $("price").value=ad.price||"";
 
-    $("region").value=ad.region || "";
+    $("region").value=ad.region||"";
 
     updateCities();
 
-    $("city").value=ad.city || "";
+    $("city").value=ad.city||"";
 
-    $("description").value=ad.description || "";
+    $("description").value=ad.description||"";
+
+    if(ad.photo_url){
+
+      $("adPhotoPreview").src=ad.photo_url;
+
+      $("adPhotoPreview").classList.remove("hidden");
+
+    }
 
   }
 
@@ -1708,37 +1512,45 @@ function openForm(ad=null) {
 
 }
 
-function closeForm() {
+function closeForm(){
 
   hideModal("modal");
 
   editingAdId=null;
 
+  selectedAdPhoto=null;
+
 }
 
-function findAd(id) {
+function findAd(id){
 
   return ads.find(a=>String(a.id)===String(id));
 
 }
 
-async function openDetail(id) {
+/* =========================
+
+   ПРОСМОТР ОБЪЯВЛЕНИЯ
+
+========================= */
+
+async function openDetail(id){
 
   const ad=findAd(id);
 
-  if (!ad) return;
+  if(!ad)return;
 
-  const seller = ad.seller_id
+  const seller=ad.seller_id?await getSeller(ad.seller_id):null;
 
-    ? await getSeller(ad.seller_id)
-
-    : null;
-
-  const isOwner = ad.seller_id===sellerId;
+  const isOwner=ad.seller_id===sellerId;
 
   $("detailContent").innerHTML=`
 
-    <div class="detail-photo">${emojiForCategory(ad.category)}</div>
+    <div class="detail-photo">
+
+      ${ad.photo_url?`<img src="${escapeHTML(ad.photo_url)}" alt="${escapeHTML(ad.title)}">`:emojiForCategory(ad.category)}
+
+    </div>
 
     <h2>${escapeHTML(ad.title)}</h2>
 
@@ -1750,35 +1562,31 @@ async function openDetail(id) {
 
       <b>Категория:</b> ${escapeHTML(ad.category)}<br>
 
-      <b>Тип:</b> ${escapeHTML(ad.kind || "Не указан")}<br>
+      <b>Тип:</b> ${escapeHTML(ad.kind||"Не указан")}<br>
 
-      <b>Бренд:</b> ${escapeHTML(ad.brand || "Не указан")}<br>
+      <b>Бренд:</b> ${escapeHTML(ad.brand||"Не указан")}<br>
 
-      <b>Модель:</b> ${escapeHTML(ad.model || "Не указана")}<br>
+      <b>Модель:</b> ${escapeHTML(ad.model||"Не указана")}<br>
 
-      <b>Местоположение:</b> ${escapeHTML([ad.city,ad.region].filter(Boolean).join(", ") || "Не указано")}
+      <b>Местоположение:</b> ${escapeHTML([ad.city,ad.region].filter(Boolean).join(", ")||"Не указано")}
 
     </div>
 
     <h3>Описание</h3>
 
-    <div class="detail-description">${escapeHTML(ad.description || "Продавец не добавил описание.")}</div>
+    <div class="detail-description">${escapeHTML(ad.description||"Продавец не добавил описание.")}</div>
 
     <h3>Продавец</h3>
 
     <div class="seller-box">
 
-      <div class="avatar">
-
-        ${seller?.avatar_url ? `<img src="${escapeHTML(seller.avatar_url)}" alt="">` : "👤"}
-
-      </div>
+      <div class="avatar">${avatarMarkup(seller?.avatar_url)}</div>
 
       <div style="flex:1;min-width:0">
 
-        <div class="seller-name">${escapeHTML(seller?.name || "Продавец")}</div>
+        <div class="seller-name">${escapeHTML(seller?.name||"Продавец")}</div>
 
-        <div class="seller-caption">${seller?.telegram ? "@"+escapeHTML(seller.telegram.replace(/^@/,"")) : "Пользователь MARKET"}</div>
+        <div class="seller-caption">${seller?.telegram?"@"+escapeHTML(seller.telegram.replace(/^@/,"")):"Пользователь MARKET"}</div>
 
       </div>
 
@@ -1786,17 +1594,9 @@ async function openDetail(id) {
 
     </div>
 
-    ${!isOwner && ad.seller_id && ad.status!=="sold"
+    ${!isOwner&&ad.seller_id&&ad.status!=="sold"?'<button class="primary" style="width:100%" type="button" id="detailChatButton">Написать продавцу</button>':""}
 
-      ? `<button class="primary" style="width:100%" type="button" id="detailChatButton">Написать продавцу</button>`
-
-      : ""}
-
-    ${isOwner
-
-      ? `<button class="secondary" style="width:100%;margin-top:8px" type="button" id="detailEditButton">Редактировать объявление</button>`
-
-      : ""}
+    ${isOwner?'<button class="secondary" style="width:100%;margin-top:8px" type="button" id="detailEditButton">Редактировать объявление</button>':""}
 
   `;
 
@@ -1814,97 +1614,13 @@ async function openDetail(id) {
 
 }
 
-async function getSeller(id) {
+/* =========================
 
-  if (!id) return null;
+   МОИ ОБЪЯВЛЕНИЯ
 
-  const {data,error}=await db
+========================= */
 
-    .from("seller_profiles")
-
-    .select("*")
-
-    .eq("seller_id",id)
-
-    .maybeSingle();
-
-  if (error) console.error(error);
-
-  return data;
-
-}
-
-async function openProfile(id) {
-
-  const seller=await getSeller(id);
-
-  if (!seller) {
-
-    $("profileContent").innerHTML='<div class="empty">Профиль продавца не найден.</div>';
-
-    showModal("profileModal");
-
-    return;
-
-  }
-
-  const sellerAds=ads.filter(a=>a.seller_id===id && a.status!=="deleted");
-
-  $("profileContent").innerHTML=`
-
-    <div class="profile-top">
-
-      <div class="avatar">
-
-        ${seller.avatar_url?`<img src="${escapeHTML(seller.avatar_url)}" alt="">`:"👤"}
-
-      </div>
-
-      <div>
-
-        <div class="seller-name">${escapeHTML(seller.name)}</div>
-
-        <div class="seller-caption">${seller.telegram?"@"+escapeHTML(seller.telegram.replace(/^@/,"")):"Пользователь MARKET"}</div>
-
-        <div class="seller-caption">${sellerAds.length} объявлений</div>
-
-      </div>
-
-    </div>
-
-    ${seller.telegram?`<a href="https://t.me/${encodeURIComponent(seller.telegram.replace(/^@/,""))}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px"><button class="secondary" style="width:100%">Открыть Telegram</button></a>`:""}
-
-    <h3>Объявления продавца</h3>
-
-    <div>
-
-      ${sellerAds.length?sellerAds.map(a=>`
-
-        <div class="my-ad">
-
-          <div class="my-ad-info">
-
-            <strong>${escapeHTML(a.title)}</strong>
-
-            <small>${formatPrice(a.price)} · ${escapeHTML(a.city||"")}</small>
-
-          </div>
-
-          <button class="secondary" type="button" data-profile-ad="${escapeHTML(a.id)}">Открыть</button>
-
-        </div>
-
-      `).join(""):'<div class="empty">У продавца пока нет объявлений.</div>'}
-
-    </div>
-
-  `;
-
-  showModal("profileModal");
-
-}
-
-async function openMyAds() {
+async function openMyAds(){
 
   myAdsMode=true;
 
@@ -1912,31 +1628,37 @@ async function openMyAds() {
 
   render();
 
-  hideModal("myAdsModal");
+  renderMyAds();
 
   hideModal("detailModal");
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  hideModal("profileModal");
+
+  showModal("myAdsModal");
 
 }
 
-function renderMyAds() {
+function renderMyAds(){
 
-  const mine=ads.filter(a=>a.seller_id===sellerId && a.status!=="deleted");
+  const mine=ads.filter(a=>a.seller_id===sellerId&&a.status!=="deleted");
 
   $("myAdsContent").innerHTML=`
 
-    <button class="secondary" type="button" id="editMyProfileButton" style="width:100%;margin-bottom:12px">Настроить профиль</button>
+    <button class="secondary" type="button" id="editMyProfileButton" style="width:100%;margin-bottom:12px">👤 Настроить профиль</button>
 
     ${mine.length?mine.map(a=>`
 
       <div class="my-ad">
+
+        ${a.photo_url?`<img class="my-ad-thumb" src="${escapeHTML(a.photo_url)}" alt="">`:`<div class="my-ad-thumb" style="display:grid;place-items:center;font-size:25px">${emojiForCategory(a.category)}</div>`}
 
         <div class="my-ad-info">
 
           <strong>${escapeHTML(a.title)}</strong>
 
           <small>${formatPrice(a.price)} · ${a.status==="sold"?"Продано":"Активно"}</small>
+
+          <br><button class="light" type="button" data-open-my-ad="${escapeHTML(a.id)}" style="padding:6px 8px;font-size:11px;margin-top:5px">Просмотреть</button>
 
         </div>
 
@@ -1956,57 +1678,23 @@ function renderMyAds() {
 
   `;
 
-  $("editMyProfileButton").addEventListener("click",openEditProfile);
-
-  $("myAdsContent").querySelectorAll("[data-edit-ad]").forEach(btn=>{
-
-    btn.addEventListener("click",()=>{
-
-      const ad=findAd(btn.dataset.editAd);
-
-      if (!ad) return;
-
-      hideModal("myAdsModal");
-
-      openForm(ad);
-
-    });
-
-  });
-
-  $("myAdsContent").querySelectorAll("[data-sold-ad]").forEach(btn=>{
-
-    btn.addEventListener("click",()=>toggleSold(btn.dataset.soldAd));
-
-  });
-
-  $("myAdsContent").querySelectorAll("[data-delete-ad]").forEach(btn=>{
-
-    btn.addEventListener("click",()=>deleteAd(btn.dataset.deleteAd));
-
-  });
-
 }
 
-async function toggleSold(id) {
+async function toggleSold(id){
 
   const ad=findAd(id);
 
-  if (!ad || ad.seller_id!==sellerId) return;
+  if(!ad||ad.seller_id!==sellerId)return;
 
   const newStatus=ad.status==="sold"?"active":"sold";
 
-  const {error}=await db
-
-    .from("market_ads")
+  const {error}=await db.from("market_ads")
 
     .update({status:newStatus,updated_at:new Date().toISOString()})
 
-    .eq("id",id)
+    .eq("id",id).eq("seller_id",sellerId);
 
-    .eq("seller_id",sellerId);
-
-  if (error) {
+  if(error){
 
     alert("Не удалось изменить статус: "+error.message);
 
@@ -2020,25 +1708,19 @@ async function toggleSold(id) {
 
 }
 
-async function deleteAd(id) {
+async function deleteAd(id){
 
   const ad=findAd(id);
 
-  if (!ad || ad.seller_id!==sellerId) return;
+  if(!ad||ad.seller_id!==sellerId)return;
 
-  if (!confirm("Вы действительно хотите удалить объявление?")) return;
+  if(!confirm("Вы действительно хотите удалить объявление?"))return;
 
-  const {error}=await db
+  const {error}=await db.from("market_ads")
 
-    .from("market_ads")
+    .delete().eq("id",id).eq("seller_id",sellerId);
 
-    .delete()
-
-    .eq("id",id)
-
-    .eq("seller_id",sellerId);
-
-  if (error) {
+  if(error){
 
     alert("Не удалось удалить объявление: "+error.message);
 
@@ -2052,87 +1734,15 @@ async function deleteAd(id) {
 
 }
 
-function openEditProfile() {
+/* =========================
 
-  $("profileName").value=profile?.name || "";
+   ЧАТ
 
-  $("profileTelegram").value=profile?.telegram || "";
+========================= */
 
-  $("profileAvatar").value=profile?.avatar_url || "";
+async function openChat(ad){
 
-  hideModal("myAdsModal");
-
-  showModal("editProfileModal");
-
-}
-
-async function saveProfile(e) {
-
-  e.preventDefault();
-
-  const updated={
-
-    seller_id:sellerId,
-
-    name:$("profileName").value.trim(),
-
-    telegram:$("profileTelegram").value.trim().replace(/^@/,""),
-
-    avatar_url:$("profileAvatar").value.trim()
-
-  };
-
-  if (!updated.name) {
-
-    alert("Укажите имя");
-
-    return;
-
-  }
-
-  const button=$("saveProfileButton");
-
-  button.disabled=true;
-
-  button.textContent="Сохраняем...";
-
-  try {
-
-    const {data,error}=await db
-
-      .from("seller_profiles")
-
-      .upsert(updated,{onConflict:"seller_id"})
-
-      .select()
-
-      .single();
-
-    if (error) throw error;
-
-    profile=data;
-
-    hideModal("editProfileModal");
-
-    alert("Профиль сохранён");
-
-  } catch(error) {
-
-    alert("Ошибка сохранения: "+error.message);
-
-  } finally {
-
-    button.disabled=false;
-
-    button.textContent="Сохранить профиль";
-
-  }
-
-}
-
-async function openChat(ad) {
-
-  if (!ad.seller_id) {
+  if(!ad.seller_id){
 
     alert("У этого объявления пока нет данных продавца.");
 
@@ -2140,7 +1750,7 @@ async function openChat(ad) {
 
   }
 
-  if (ad.seller_id===sellerId) {
+  if(ad.seller_id===sellerId){
 
     alert("Это ваше объявление.");
 
@@ -2168,37 +1778,31 @@ async function openChat(ad) {
 
   await loadMessages();
 
-  if (chatTimer) clearInterval(chatTimer);
+  if(chatTimer)clearInterval(chatTimer);
 
   chatTimer=setInterval(()=>{
 
-    if ($("chatModal").style.display==="flex") loadMessages();
+    if($("chatModal").style.display==="flex")loadMessages();
 
   },5000);
 
 }
 
-async function loadMessages() {
+async function loadMessages(){
 
-  if (!currentChat) return;
+  if(!currentChat)return;
 
-  const {data,error}=await db
-
-    .from("market_messages")
+  const {data,error}=await db.from("market_messages")
 
     .select("*")
 
     .eq("ad_id",currentChat.ad_id)
 
-    .or(
-
-      `and(sender_id.eq.${sellerId},receiver_id.eq.${currentChat.receiver_id}),and(sender_id.eq.${currentChat.receiver_id},receiver_id.eq.${sellerId})`
-
-    )
+    .or(`and(sender_id.eq.${sellerId},receiver_id.eq.${currentChat.receiver_id}),and(sender_id.eq.${currentChat.receiver_id},receiver_id.eq.${sellerId})`)
 
     .order("created_at",{ascending:true});
 
-  if (error) {
+  if(error){
 
     console.error(error);
 
@@ -2212,7 +1816,7 @@ async function loadMessages() {
 
   const wasAtBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
 
-  list.innerHTML=data.length?data.map(m=>`
+  $("messageList").innerHTML=(data||[]).length?data.map(m=>`
 
     <div class="message ${m.sender_id===sellerId?"mine":""}">
 
@@ -2224,53 +1828,49 @@ async function loadMessages() {
 
   `).join(""):'<div class="empty">Пока нет сообщений. Напишите первым!</div>';
 
-  if (wasAtBottom) list.scrollTop=list.scrollHeight;
+  if(wasAtBottom)list.scrollTop=list.scrollHeight;
 
 }
 
-async function sendMessage(e) {
+async function sendMessage(e){
 
   e.preventDefault();
 
-  if (!currentChat) return;
+  if(!currentChat)return;
 
   const message=$("chatInput").value.trim();
 
-  if (!message) return;
+  if(!message)return;
 
   const button=$("sendButton");
 
   button.disabled=true;
 
-  try {
+  try{
 
-    const {error}=await db
+    const {error}=await db.from("market_messages").insert([{
 
-      .from("market_messages")
+      ad_id:currentChat.ad_id,
 
-      .insert([{
+      sender_id:sellerId,
 
-        ad_id:currentChat.ad_id,
+      receiver_id:currentChat.receiver_id,
 
-        sender_id:sellerId,
+      message
 
-        receiver_id:currentChat.receiver_id,
+    }]);
 
-        message:message
-
-      }]);
-
-    if (error) throw error;
+    if(error)throw error;
 
     $("chatInput").value="";
 
     await loadMessages();
 
-  } catch(error) {
+  }catch(error){
 
     alert("Не удалось отправить сообщение: "+error.message);
 
-  } finally {
+  }finally{
 
     button.disabled=false;
 
@@ -2278,11 +1878,33 @@ async function sendMessage(e) {
 
 }
 
+function closeChat(){
+
+  hideModal("chatModal");
+
+  if(chatTimer)clearInterval(chatTimer);
+
+  chatTimer=null;
+
+  currentChat=null;
+
+}
+
+/* =========================
+
+   СОХРАНЕНИЕ ОБЪЯВЛЕНИЯ
+
+========================= */
+
 $("form").addEventListener("submit",async e=>{
 
   e.preventDefault();
 
   const button=$("submitButton");
+
+  const wasEditing=!!editingAdId;
+
+  const oldAd=wasEditing?findAd(editingAdId):null;
 
   const cat=$("category").value;
 
@@ -2292,15 +1914,15 @@ $("form").addEventListener("submit",async e=>{
 
   const model=$("model").value;
 
-  if (!cat) return alert("Выберите категорию");
+  if(!cat)return alert("Выберите категорию");
 
-  if (catalog[cat] && (!kind || !brand || !model)) {
+  if(catalog[cat]&&(!kind||!brand||!model)){
 
     return alert("Выберите тип, бренд и модель.");
 
   }
 
-  if (!$("region").value || !$("city").value) {
+  if(!$("region").value||!$("city").value){
 
     return alert("Выберите регион и город");
 
@@ -2308,7 +1930,7 @@ $("form").addEventListener("submit",async e=>{
 
   const price=Number($("price").value);
 
-  if (!Number.isFinite(price) || price<=0) return alert("Укажите правильную цену");
+  if(!Number.isFinite(price)||price<=0)return alert("Укажите правильную цену");
 
   const ad={
 
@@ -2332,61 +1954,57 @@ $("form").addEventListener("submit",async e=>{
 
     seller_id:sellerId,
 
-    status:"active",
+    status:oldAd?.status||"active",
 
-    updated_at:new Date().toISOString()
+    updated_at:new Date().toISOString(),
+
+    photo_url:oldAd?.photo_url||null
 
   };
 
-  if (!ad.title) return alert("Укажите название объявления");
+  if(!ad.title)return alert("Укажите название объявления");
 
   button.disabled=true;
 
-  button.textContent=editingAdId?"Сохраняем...":"Публикуем...";
+  button.textContent=wasEditing?"Сохраняем...":"Публикуем...";
 
-  try {
+  try{
 
-    let result;
+    if(selectedAdPhoto){
 
-    if (editingAdId) {
-
-      result=await db
-
-        .from("market_ads")
-
-        .update(ad)
-
-        .eq("id",editingAdId)
-
-        .eq("seller_id",sellerId);
-
-    } else {
-
-      result=await db
-
-        .from("market_ads")
-
-        .insert([ad]);
+      ad.photo_url=await uploadImage(selectedAdPhoto,"ads/"+sellerId);
 
     }
 
-    if (result.error) throw result.error;
+    let result;
+
+    if(wasEditing){
+
+      result=await db.from("market_ads")
+
+        .update(ad).eq("id",editingAdId).eq("seller_id",sellerId);
+
+    }else{
+
+      result=await db.from("market_ads").insert([ad]);
+
+    }
+
+    if(result.error)throw result.error;
 
     closeForm();
 
     await loadAds();
 
-    alert(editingAdId?"Объявление обновлено!":"Объявление опубликовано!");
+    alert(wasEditing?"Объявление обновлено!":"Объявление опубликовано!");
 
-    editingAdId=null;
-
-  } catch(error) {
+  }catch(error){
 
     console.error(error);
 
     alert("Не удалось сохранить объявление: "+error.message);
 
-  } finally {
+  }finally{
 
     button.disabled=false;
 
@@ -2395,6 +2013,12 @@ $("form").addEventListener("submit",async e=>{
   }
 
 });
+
+/* =========================
+
+   СОБЫТИЯ И КНОПКИ
+
+========================= */
 
 $("profileForm").addEventListener("submit",saveProfile);
 
@@ -2410,31 +2034,13 @@ $("closeProfileButton").addEventListener("click",()=>hideModal("profileModal"));
 
 $("closeEditProfileButton").addEventListener("click",()=>hideModal("editProfileModal"));
 
-$("closeChatButton").addEventListener("click",()=>{
-
-  hideModal("chatModal");
-
-  if (chatTimer) clearInterval(chatTimer);
-
-  chatTimer=null;
-
-  currentChat=null;
-
-});
+$("closeChatButton").addEventListener("click",closeChat);
 
 $("closeMyAdsButton").addEventListener("click",()=>hideModal("myAdsModal"));
 
-$("myAdsButton").addEventListener("click",()=>{
+$("profileButton").addEventListener("click",openMyProfile);
 
-  myAdsMode=true;
-
-  render();
-
-  renderMyAds();
-
-  showModal("myAdsModal");
-
-});
+$("myAdsButton").addEventListener("click",openMyAds);
 
 $("homeButton").addEventListener("click",()=>{
 
@@ -2454,7 +2060,7 @@ $("categories").addEventListener("click",e=>{
 
   const button=e.target.closest("[data-category-index]");
 
-  if (!button) return;
+  if(!button)return;
 
   const index=Number(button.dataset.categoryIndex);
 
@@ -2470,7 +2076,7 @@ $("items").addEventListener("click",e=>{
 
   const card=e.target.closest("[data-ad-id]");
 
-  if (!card) return;
+  if(!card)return;
 
   openDetail(card.dataset.adId);
 
@@ -2480,19 +2086,83 @@ $("detailContent").addEventListener("click",e=>{
 
   const button=e.target.closest("[data-profile-id]");
 
-  if (button) openProfile(button.dataset.profileId);
+  if(button)openProfile(button.dataset.profileId);
 
 });
 
 $("profileContent").addEventListener("click",e=>{
 
-  const button=e.target.closest("[data-profile-ad]");
+  const adButton=e.target.closest("[data-profile-ad]");
 
-  if (!button) return;
+  if(adButton){
 
-  hideModal("profileModal");
+    hideModal("profileModal");
 
-  openDetail(button.dataset.profileAd);
+    openDetail(adButton.dataset.profileAd);
+
+    return;
+
+  }
+
+  if(e.target.closest("#editOwnProfileButton")){
+
+    openEditProfile();
+
+    return;
+
+  }
+
+  if(e.target.closest("#profileMyAdsButton")){
+
+    openMyAds();
+
+  }
+
+});
+
+$("myAdsContent").addEventListener("click",e=>{
+
+  const edit=e.target.closest("[data-edit-ad]");
+
+  const sold=e.target.closest("[data-sold-ad]");
+
+  const del=e.target.closest("[data-delete-ad]");
+
+  const open=e.target.closest("[data-open-my-ad]");
+
+  if(edit){
+
+    const ad=findAd(edit.dataset.editAd);
+
+    if(ad){
+
+      hideModal("myAdsModal");
+
+      openForm(ad);
+
+    }
+
+  }
+
+  if(sold)toggleSold(sold.dataset.soldAd);
+
+  if(del)deleteAd(del.dataset.deleteAd);
+
+  if(open){
+
+    hideModal("myAdsModal");
+
+    openDetail(open.dataset.openMyAd);
+
+  }
+
+  if(e.target.closest("#editMyProfileButton")){
+
+    hideModal("myAdsModal");
+
+    openEditProfile();
+
+  }
 
 });
 
@@ -2524,39 +2194,113 @@ $("model").addEventListener("change",()=>{
 
   const model=$("model").value;
 
-  if (model && !$("title").value) $("title").value=model;
+  if(model&&!$("title").value)$("title").value=model;
 
 });
+
+/* Выбор фото объявления */
+
+$("adPhoto").addEventListener("change",()=>{
+
+  const file=$("adPhoto").files[0];
+
+  if(!file){
+
+    selectedAdPhoto=null;
+
+    setAdPhotoPreview(null);
+
+    return;
+
+  }
+
+  if(!validateImage(file)){
+
+    $("adPhoto").value="";
+
+    selectedAdPhoto=null;
+
+    return;
+
+  }
+
+  selectedAdPhoto=file;
+
+  setAdPhotoPreview(file);
+
+});
+
+$("removeAdPhoto").addEventListener("click",()=>{
+
+  selectedAdPhoto=null;
+
+  $("adPhoto").value="";
+
+  setAdPhotoPreview(null);
+
+});
+
+/* Выбор аватара */
+
+$("profileAvatarFile").addEventListener("change",()=>{
+
+  const file=$("profileAvatarFile").files[0];
+
+  if(!file){
+
+    selectedAvatarPhoto=null;
+
+    setAvatarPreview(null);
+
+    return;
+
+  }
+
+  if(!validateImage(file)){
+
+    $("profileAvatarFile").value="";
+
+    selectedAvatarPhoto=null;
+
+    return;
+
+  }
+
+  selectedAvatarPhoto=file;
+
+  setAvatarPreview(file);
+
+});
+
+/* Закрытие модальных окон */
 
 ["modal","detailModal","profileModal","editProfileModal","chatModal","myAdsModal"].forEach(id=>{
 
   $(id).addEventListener("click",e=>{
 
-    if (e.target!==$(id)) return;
+    if(e.target!==$(id))return;
 
-    hideModal(id);
+    if(id==="chatModal")closeChat();
 
-    if (id==="chatModal") {
-
-      if (chatTimer) clearInterval(chatTimer);
-
-      chatTimer=null;
-
-      currentChat=null;
-
-    }
+    else hideModal(id);
 
   });
 
 });
 
-async function init() {
+/* =========================
 
-  try {
+   ЗАПУСК
+
+========================= */
+
+async function init(){
+
+  try{
 
     const tg=window.Telegram?.WebApp;
 
-    if (tg) {
+    if(tg){
 
       tg.ready();
 
@@ -2572,7 +2316,7 @@ async function init() {
 
     await loadAds();
 
-  } catch(error) {
+  }catch(error){
 
     console.error("Ошибка запуска:",error);
 
