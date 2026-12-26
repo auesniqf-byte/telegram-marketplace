@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 
 <html lang="ru">
@@ -11,7 +13,9 @@
 <meta name="theme-color" content="#f5f7fb">
 
 <title>MARKET — Маркетплейс</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 
 :root{--blue:#2864e8;--ink:#202638;--muted:#7b8495;--line:#e7eaf0;--bg:#f5f7fb}
@@ -25,6 +29,8 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--blue)}
 
 button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+
+button:disabled{opacity:.6;cursor:not-allowed}
 
 .primary{background:var(--blue);color:#fff}
 
@@ -100,7 +106,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 <div class="logo">MARKET</div>
 
-<button class="primary" onclick="openForm()">＋ Разместить объявление</button>
+<button class="primary" id="openFormButton" type="button">＋ Разместить объявление</button>
 
 </header>
 
@@ -112,9 +118,9 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 <div class="search">
 
-<input id="search" placeholder="Что ищем? Например, iPhone 13" oninput="render()">
+<input id="search" placeholder="Что ищем? Например, iPhone 13">
 
-<button class="primary" onclick="render()">Найти</button>
+<button class="primary" id="searchButton" type="button">Найти</button>
 
 </div>
 
@@ -134,11 +140,11 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 <footer>MARKET — площадка объявлений</footer>
 
-<div class="modal" id="modal" onclick="if(event.target===this)closeForm()">
+<div class="modal" id="modal">
 
 <div class="panel">
 
-<button class="close" type="button" onclick="closeForm()">✕</button>
+<button class="close" id="closeFormButton" type="button">✕</button>
 
 <h2>Новое объявление</h2>
 
@@ -226,7 +232,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </div>
 
-<button class="primary" style="width:100%;margin-top:5px">Опубликовать объявление</button>
+<button class="primary" id="submitButton" type="submit" style="width:100%;margin-top:5px">Опубликовать объявление</button>
 
 </form>
 
@@ -234,7 +240,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script>
 
 const catalog = {
 
@@ -570,237 +576,418 @@ const regions = {
 
 };
 
-
-const categories = Object.keys(catalog);
-
 const SUPABASE_URL = "https://vaxwzkxfzjyywrtjkrqk.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_uiEggQ4SAZrH5kRmZwzp5A_6BobTSqh";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let selected = "Все";
-let ads = [];
-
 const $ = id => document.getElementById(id);
 
+const categories = Object.keys(catalog);
+
+let selected = "Все";
+
+let ads = [];
+
 function escapeHTML(value) {
+
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+
   }[c]));
+
 }
 
 function fillSelect(id, values, placeholder) {
+
   const el = $(id);
-  el.innerHTML = `<option value="">${placeholder}</option>` +
+
+  el.innerHTML = `<option value="">${escapeHTML(placeholder)}</option>` +
+
     values.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+
 }
 
 function fillRegions() {
+
   fillSelect("region", Object.keys(regions), "Выберите регион");
+
 }
 
 function updateCities() {
-  const region = $("region").value;
-  fillSelect("city", regions[region] || [], "Выберите город");
-  $("city").disabled = !region;
-}
 
-$("region").addEventListener("change", updateCities);
+  const region = $("region").value;
+
+  fillSelect("city", regions[region] || [], "Выберите город");
+
+  $("city").disabled = !region;
+
+}
 
 function renderCats() {
-  $("categories").innerHTML = ["Все", ...categories].map(c =>
-    `<button class="cat ${selected === c ? "active" : ""}" onclick="selected=${JSON.stringify(c)};render()">${escapeHTML(c)}</button>`
+
+  $("categories").innerHTML = ["Все", ...categories].map((c, i) =>
+
+    `<button type="button" class="cat ${selected === c ? "active" : ""}" data-category-index="${i}">${escapeHTML(c)}</button>`
+
   ).join("");
 
-  fillSelect("category", categories, "Выберите категорию");
-}
-
-function updateCatalog() {
-  const cat = $("category").value;
-
-  ["kindWrap", "brandWrap", "modelWrap"].forEach(id =>
-    $(id).classList.add("hidden")
-  );
-
-  fillSelect("kind", [], "Сначала выберите категорию");
-  fillSelect("brand", [], "Сначала выберите тип");
-  fillSelect("model", [], "Сначала выберите бренд");
-
-  if (!catalog[cat]) return;
-
-  fillSelect("kind", Object.keys(catalog[cat]), "Выберите тип");
-  $("kindWrap").classList.remove("hidden");
-}
-
-function updateBrands() {
-  const cat = $("category").value;
-  const kind = $("kind").value;
-
-  $("brandWrap").classList.add("hidden");
-  $("modelWrap").classList.add("hidden");
-
-  if (!catalog[cat]?.[kind]) return;
-
-  fillSelect("brand", Object.keys(catalog[cat][kind]), "Выберите бренд / марку");
-  $("brandWrap").classList.remove("hidden");
-}
-
-function updateModels() {
-  const cat = $("category").value;
-  const kind = $("kind").value;
-  const brand = $("brand").value;
-
-  $("modelWrap").classList.add("hidden");
-
-  const models = catalog[cat]?.[kind]?.[brand];
-  if (!models) return;
-
-  fillSelect("model", models, "Выберите модель");
-  $("modelWrap").classList.remove("hidden");
-}
-
-$("category").addEventListener("change", updateCatalog);
-$("kind").addEventListener("change", updateBrands);
-$("brand").addEventListener("change", updateModels);
-
-$("model").addEventListener("change", () => {
-  const m = $("model").value;
-  if (m && !$("title").value) $("title").value = m;
-});
-
-async function loadAds() {
-  $("items").innerHTML = '<div class="empty">Загружаем объявления...</div>';
-
-  const { data, error } = await db
-    .from("market_ads")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    $("items").innerHTML = '<div class="empty">Ошибка загрузки объявлений: ' +
-      escapeHTML(error.message) + '</div>';
-    return;
-  }
-
-  ads = data || [];
-  render();
 }
 
 function render() {
+
   renderCats();
 
   const query = $("search").value.trim().toLowerCase();
 
   const filtered = ads.filter(a =>
+
     (selected === "Все" || a.category === selected) &&
+
     [
+
       a.title, a.brand, a.model, a.kind,
+
       a.city, a.region, a.description
+
     ].join(" ").toLowerCase().includes(query)
+
   );
 
   $("count").textContent = filtered.length + " шт.";
 
   $("items").innerHTML = filtered.length ? filtered.map(a => `
+
     <article class="card">
+
       <div class="photo">${
+
         a.category === "Транспорт" ? "🚗" :
+
         a.category === "Электроника" ? "📱" :
+
         a.category === "Одежда" ? "👟" : "📦"
+
       }</div>
+
       <div class="info">
+
         <div class="name">${escapeHTML(a.title)}</div>
+
         <div class="price">${Number(a.price).toLocaleString("ru-RU")} ₽</div>
+
         <div class="meta">
+
           ${escapeHTML([a.brand, a.model].filter(Boolean).join(" · "))}
+
           <br>
+
           ${escapeHTML([a.city, a.region].filter(Boolean).join(", "))}
+
           · ${escapeHTML(a.category)}
+
         </div>
+
       </div>
+
     </article>
+
   `).join("") : `
+
     <div class="empty">Пока нет объявлений. Разместите первое или измените запрос.</div>
+
   `;
+
+}
+
+function updateCatalog() {
+
+  const cat = $("category").value;
+
+  ["kindWrap","brandWrap","modelWrap"].forEach(id =>
+
+    $(id).classList.add("hidden")
+
+  );
+
+  fillSelect("kind", [], "Сначала выберите категорию");
+
+  fillSelect("brand", [], "Сначала выберите тип");
+
+  fillSelect("model", [], "Сначала выберите бренд");
+
+  if (!catalog[cat]) return;
+
+  fillSelect("kind", Object.keys(catalog[cat]), "Выберите тип");
+
+  $("kindWrap").classList.remove("hidden");
+
+}
+
+function updateBrands() {
+
+  const cat = $("category").value;
+
+  const kind = $("kind").value;
+
+  $("brandWrap").classList.add("hidden");
+
+  $("modelWrap").classList.add("hidden");
+
+  if (!catalog[cat]?.[kind]) return;
+
+  fillSelect("brand", Object.keys(catalog[cat][kind]), "Выберите бренд / марку");
+
+  $("brandWrap").classList.remove("hidden");
+
+}
+
+function updateModels() {
+
+  const cat = $("category").value;
+
+  const kind = $("kind").value;
+
+  const brand = $("brand").value;
+
+  $("modelWrap").classList.add("hidden");
+
+  const models = catalog[cat]?.[kind]?.[brand];
+
+  if (!models) return;
+
+  fillSelect("model", models, "Выберите модель");
+
+  $("modelWrap").classList.remove("hidden");
+
 }
 
 function openForm() {
-  $("modal").style.display = "flex";
+
   $("form").reset();
 
-  ["kindWrap", "brandWrap", "modelWrap"].forEach(id =>
+  ["kindWrap","brandWrap","modelWrap"].forEach(id =>
+
     $(id).classList.add("hidden")
+
   );
 
   fillSelect("category", categories, "Выберите категорию");
+
   fillRegions();
 
   $("city").innerHTML = '<option value="">Сначала выберите регион</option>';
+
   $("city").disabled = true;
+
+  $("modal").style.display = "flex";
+
 }
 
 function closeForm() {
+
   $("modal").style.display = "none";
+
 }
 
+async function loadAds() {
+
+  $("items").innerHTML = '<div class="empty">Загружаем объявления...</div>';
+
+  try {
+
+    const { data, error } = await db
+
+      .from("market_ads")
+
+      .select("*")
+
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    ads = data || [];
+
+    render();
+
+  } catch (error) {
+
+    console.error("Ошибка загрузки:", error);
+
+    $("items").innerHTML =
+
+      '<div class="empty">Не удалось загрузить объявления: ' +
+
+      escapeHTML(error.message) + '</div>';
+
+  }
+
+}
+
+$("openFormButton").addEventListener("click", openForm);
+
+$("closeFormButton").addEventListener("click", closeForm);
+
+$("modal").addEventListener("click", e => {
+
+  if (e.target === $("modal")) closeForm();
+
+});
+
+$("categories").addEventListener("click", e => {
+
+  const button = e.target.closest("[data-category-index]");
+
+  if (!button) return;
+
+  const index = Number(button.dataset.categoryIndex);
+
+  selected = index === 0 ? "Все" : categories[index - 1];
+
+  render();
+
+});
+
+$("search").addEventListener("input", render);
+
+$("searchButton").addEventListener("click", render);
+
+$("region").addEventListener("change", updateCities);
+
+$("category").addEventListener("change", updateCatalog);
+
+$("kind").addEventListener("change", updateBrands);
+
+$("brand").addEventListener("change", updateModels);
+
+$("model").addEventListener("change", () => {
+
+  const model = $("model").value;
+
+  if (model && !$("title").value) $("title").value = model;
+
+});
+
 $("form").addEventListener("submit", async e => {
+
   e.preventDefault();
 
+  const button = $("submitButton");
+
   const cat = $("category").value;
+
   const kind = $("kind").value;
+
   const brand = $("brand").value;
+
   const model = $("model").value;
 
   if (!cat) {
+
     alert("Выберите категорию");
+
     return;
+
   }
 
   if (catalog[cat] && (!kind || !brand || !model)) {
+
     alert("Выберите тип, бренд и модель.");
+
     return;
+
   }
 
   if (!$("region").value || !$("city").value) {
+
     alert("Выберите регион и город");
+
     return;
+
+  }
+
+  const price = Number($("price").value);
+
+  if (!Number.isFinite(price) || price <= 0) {
+
+    alert("Укажите правильную цену");
+
+    return;
+
   }
 
   const ad = {
+
     title: $("title").value.trim() || [brand, model].filter(Boolean).join(" "),
-    price: Number($("price").value),
+
+    price: price,
+
     category: cat,
-    kind,
-    brand,
-    model,
+
+    kind: kind,
+
+    brand: brand,
+
+    model: model,
+
     region: $("region").value,
+
     city: $("city").value,
+
     description: $("description").value.trim()
+
   };
 
-  const submitButton = $("form").querySelector('button[type="submit"], button:not([type])');
-  submitButton.disabled = true;
-  submitButton.textContent = "Публикуем...";
+  button.disabled = true;
 
-  const { error } = await db
-    .from("market_ads")
-    .insert([ad]);
+  button.textContent = "Публикуем...";
 
-  submitButton.disabled = false;
-  submitButton.textContent = "Опубликовать объявление";
+  try {
 
-  if (error) {
-    console.error(error);
+    const { error } = await db
+
+      .from("market_ads")
+
+      .insert([ad]);
+
+    if (error) throw error;
+
+    closeForm();
+
+    $("form").reset();
+
+    await loadAds();
+
+    alert("Объявление опубликовано!");
+
+  } catch (error) {
+
+    console.error("Ошибка публикации:", error);
+
     alert("Не удалось опубликовать объявление: " + error.message);
-    return;
+
+  } finally {
+
+    button.disabled = false;
+
+    button.textContent = "Опубликовать объявление";
+
   }
 
-  closeForm();
-  await loadAds();
-  alert("Объявление опубликовано!");
 });
 
+fillSelect("category", categories, "Выберите категорию");
+
 fillRegions();
+
+render();
+
 loadAds();
+
+</script>
+
+</body>
+
+</html>
