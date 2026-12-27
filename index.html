@@ -242,8 +242,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </nav>
 
-<!-- Создание и редактирование объявления -->
-
 <div class="modal" id="modal">
 
   <div class="panel">
@@ -261,6 +259,100 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
       <div class="field hidden" id="brandWrap"><label for="brand">3. Бренд / марка</label><select id="brand"></select></div>
 
       <div class="field hidden" id="modelWrap"><label for="model">4. Модель</label><select id="model"></select></div>
+
+      <!-- Характеристики легкового автомобиля -->
+
+      <div id="carFields" class="hidden">
+
+        <h3 style="margin:18px 0 10px">Характеристики автомобиля</h3>
+
+        <div class="field">
+
+          <label for="carYear">Год выпуска</label>
+
+          <select id="carYear"><option value="">Выберите год</option></select>
+
+        </div>
+
+        <div class="field">
+
+          <label for="carMileage">Пробег, км</label>
+
+          <input id="carMileage" type="number" min="0" max="9999999" placeholder="Например, 185000">
+
+        </div>
+
+        <div class="field">
+
+          <label for="carFuel">Тип двигателя</label>
+
+          <select id="carFuel">
+
+            <option value="">Выберите тип двигателя</option>
+
+            <option value="Бензин">Бензин</option>
+
+            <option value="Дизель">Дизель</option>
+
+            <option value="Гибрид">Гибрид</option>
+
+            <option value="Электрический">Электрический</option>
+
+            <option value="Газ / бензин">Газ / бензин</option>
+
+          </select>
+
+        </div>
+
+        <div class="field">
+
+          <label for="carTransmission">Коробка передач</label>
+
+          <select id="carTransmission">
+
+            <option value="">Выберите коробку передач</option>
+
+            <option value="Механика">Механика</option>
+
+            <option value="Автомат">Автомат</option>
+
+            <option value="Робот">Робот</option>
+
+            <option value="Вариатор">Вариатор</option>
+
+          </select>
+
+        </div>
+
+        <div class="field">
+
+          <label for="carEngineVolume">Объём двигателя, л</label>
+
+          <input id="carEngineVolume" type="number" min="0" max="20" step="0.1" placeholder="Например, 2.6">
+
+        </div>
+
+        <div class="field">
+
+          <label for="carOwners">Количество владельцев</label>
+
+          <select id="carOwners">
+
+            <option value="">Выберите количество</option>
+
+            <option value="1">1 владелец</option>
+
+            <option value="2">2 владельца</option>
+
+            <option value="3">3 владельца</option>
+
+            <option value="4+">4 и более</option>
+
+          </select>
+
+        </div>
+
+      </div>
 
       <div class="field"><label for="title">Название объявления</label><input id="title" required maxlength="90" placeholder="Например, iPhone 13 128 GB"></div>
 
@@ -294,8 +386,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </div>
 
-<!-- Просмотр объявления -->
-
 <div class="modal" id="detailModal">
 
   <div class="panel">
@@ -310,8 +400,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </div>
 
-<!-- Профиль продавца -->
-
 <div class="modal" id="profileModal">
 
   <div class="panel">
@@ -325,8 +413,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
   </div>
 
 </div>
-
-<!-- Редактирование профиля -->
 
 <div class="modal" id="editProfileModal">
 
@@ -362,8 +448,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 </div>
 
-<!-- Чат -->
-
 <div class="modal" id="chatModal">
 
   <div class="panel">
@@ -385,8 +469,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
   </div>
 
 </div>
-
-<!-- Мои объявления -->
 
 <div class="modal" id="myAdsModal">
 
@@ -816,11 +898,7 @@ function getTelegramName(){
 
 /* ИЗБРАННОЕ */
 
-function saveFavorites(){
-
-  localStorage.setItem("market_favorites",JSON.stringify(favorites));
-
-}
+function saveFavorites(){localStorage.setItem("market_favorites",JSON.stringify(favorites))}
 
 function isFavorite(id){return favorites.includes(String(id))}
 
@@ -1218,7 +1296,17 @@ function render(){
 
         <div class="price">${formatPrice(a.price)}</div>
 
-        <div class="meta">${escapeHTML([a.brand,a.model].filter(Boolean).join(" · "))}<br>${escapeHTML([a.city,a.region].filter(Boolean).join(", "))} · ${escapeHTML(a.category)}</div>
+        <div class="meta">
+
+          ${escapeHTML([a.brand,a.model].filter(Boolean).join(" · "))}<br>
+
+          ${a.category==="Транспорт"&&a.kind==="Легковые автомобили"&&a.car_year?escapeHTML(a.car_year)+" год · ":""}
+
+          ${a.category==="Транспорт"&&a.kind==="Легковые автомобили"&&a.car_mileage!=null?Number(a.car_mileage).toLocaleString("ru-RU")+" км · ":""}
+
+          ${escapeHTML([a.city,a.region].filter(Boolean).join(", "))} · ${escapeHTML(a.category)}
+
+        </div>
 
         ${a.status==="sold"?'<span class="status sold">Продано</span>':'<span class="status">Активно</span>'}
 
@@ -1253,6 +1341,48 @@ async function loadAds(){
 }
 
 /* ФОРМА ОБЪЯВЛЕНИЯ */
+
+function updateCarFields(){
+
+  const isCar=$("category").value==="Транспорт"&&$("kind").value==="Легковые автомобили";
+
+  $("carFields").classList.toggle("hidden",!isCar);
+
+}
+
+function fillCarYears(){
+
+  const currentYear=new Date().getFullYear();
+
+  let options='<option value="">Выберите год</option>';
+
+  for(let year=currentYear;year>=1980;year--){
+
+    options+=`<option value="${year}">${year}</option>`;
+
+  }
+
+  $("carYear").innerHTML=options;
+
+}
+
+function resetCarFields(){
+
+  $("carYear").value="";
+
+  $("carMileage").value="";
+
+  $("carFuel").value="";
+
+  $("carTransmission").value="";
+
+  $("carEngineVolume").value="";
+
+  $("carOwners").value="";
+
+  $("carFields").classList.add("hidden");
+
+}
 
 function updateCatalog(){
 
@@ -1306,7 +1436,15 @@ function updateModels(){
 
 function openForm(ad=null){
 
-  $("form").reset();editingAdId=ad?.id||null;selectedAdPhoto=null;setAdPhotoPreview(null);
+  $("form").reset();
+
+  resetCarFields();
+
+  editingAdId=ad?.id||null;
+
+  selectedAdPhoto=null;
+
+  setAdPhotoPreview(null);
 
   $("formHeading").textContent=ad?"Редактировать объявление":"Новое объявление";
 
@@ -1327,6 +1465,24 @@ function openForm(ad=null){
     $("brand").value=ad.brand||"";updateModels();
 
     $("model").value=ad.model||"";
+
+    updateCarFields();
+
+    if(ad.category==="Транспорт"&&ad.kind==="Легковые автомобили"){
+
+      $("carYear").value=ad.car_year||"";
+
+      $("carMileage").value=ad.car_mileage??"";
+
+      $("carFuel").value=ad.car_fuel||"";
+
+      $("carTransmission").value=ad.car_transmission||"";
+
+      $("carEngineVolume").value=ad.car_engine_volume??"";
+
+      $("carOwners").value=ad.car_owners||"";
+
+    }
 
     $("title").value=ad.title||"";$("price").value=ad.price||"";
 
@@ -1379,6 +1535,24 @@ async function openDetail(id){
       <b>Модель:</b> ${escapeHTML(ad.model||"Не указана")}<br>
 
       <b>Местоположение:</b> ${escapeHTML([ad.city,ad.region].filter(Boolean).join(", ")||"Не указано")}
+
+      ${ad.category==="Транспорт"&&ad.kind==="Легковые автомобили"?`
+
+        <br><br><b>Характеристики автомобиля</b><br>
+
+        <b>Год выпуска:</b> ${escapeHTML(ad.car_year||"Не указан")}<br>
+
+        <b>Пробег:</b> ${ad.car_mileage!=null?Number(ad.car_mileage).toLocaleString("ru-RU")+" км":"Не указан"}<br>
+
+        <b>Двигатель:</b> ${escapeHTML(ad.car_fuel||"Не указан")}<br>
+
+        <b>Коробка передач:</b> ${escapeHTML(ad.car_transmission||"Не указана")}<br>
+
+        <b>Объём двигателя:</b> ${escapeHTML(ad.car_engine_volume??"Не указан")} ${ad.car_engine_volume!=null?"л":""}<br>
+
+        <b>Владельцы:</b> ${escapeHTML(ad.car_owners||"Не указано")}
+
+      `:""}
 
     </div>
 
@@ -1718,6 +1892,18 @@ $("form").addEventListener("submit",async e=>{
 
   if(catalog[cat]&&(!kind||!brand||!model))return alert("Выберите тип, бренд и модель.");
 
+  const isCar=cat==="Транспорт"&&kind==="Легковые автомобили";
+
+  if(isCar){
+
+    if(!$("carYear").value)return alert("Укажите год выпуска автомобиля.");
+
+    if($("carMileage").value==="")return alert("Укажите пробег автомобиля.");
+
+    if(Number($("carMileage").value)<0)return alert("Пробег не может быть отрицательным.");
+
+  }
+
   if(!$("region").value||!$("city").value)return alert("Выберите регион и город");
 
   const price=Number($("price").value);
@@ -1734,7 +1920,19 @@ $("form").addEventListener("submit",async e=>{
 
     status:oldAd?.status||"active",updated_at:new Date().toISOString(),
 
-    photo_url:oldAd?.photo_url||null
+    photo_url:oldAd?.photo_url||null,
+
+    car_year:isCar&&$("carYear").value?Number($("carYear").value):null,
+
+    car_mileage:isCar&&$("carMileage").value!==""?Number($("carMileage").value):null,
+
+    car_fuel:isCar?$("carFuel").value||null:null,
+
+    car_transmission:isCar?$("carTransmission").value||null:null,
+
+    car_engine_volume:isCar&&$("carEngineVolume").value!==""?Number($("carEngineVolume").value):null,
+
+    car_owners:isCar?$("carOwners").value||null:null
 
   };
 
@@ -1760,7 +1958,7 @@ $("form").addEventListener("submit",async e=>{
 
   }catch(error){console.error(error);alert("Не удалось сохранить объявление: "+error.message)}
 
-  finally{button.disabled=false;button.textContent="Опубликовать объявление"}
+  finally{button.disabled=false;button.textContent=wasEditing?"Сохранить изменения":"Опубликовать объявление"}
 
 });
 
@@ -1876,9 +2074,21 @@ $("searchButton").addEventListener("click",()=>{myAdsMode=false;favoritesMode=fa
 
 $("region").addEventListener("change",updateCities);
 
-$("category").addEventListener("change",updateCatalog);
+$("category").addEventListener("change",()=>{
 
-$("kind").addEventListener("change",updateBrands);
+  updateCatalog();
+
+  updateCarFields();
+
+});
+
+$("kind").addEventListener("change",()=>{
+
+  updateBrands();
+
+  updateCarFields();
+
+});
 
 $("brand").addEventListener("change",updateModels);
 
@@ -1951,6 +2161,8 @@ async function init(){
     fillSelect("category",categories,"Выберите категорию");
 
     fillRegions();
+
+    fillCarYears();
 
     await loadProfile();
 
