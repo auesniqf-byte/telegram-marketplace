@@ -22,7 +22,7 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:85px}
 
 button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
 
@@ -62,7 +62,7 @@ h1{font-size:clamp(25px,5vw,34px);margin:12px 0 7px;letter-spacing:-.7px}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
-.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;position:relative}
 
 .card:active{transform:scale(.985)}
 
@@ -84,7 +84,11 @@ h1{font-size:clamp(25px,5vw,34px);margin:12px 0 7px;letter-spacing:-.7px}
 
 .empty{padding:28px 15px;text-align:center;color:var(--muted);grid-column:1/-1;background:#fff;border-radius:13px}
 
-.modal{display:none;position:fixed;inset:0;background:#11182799;z-index:10;align-items:flex-end;justify-content:center;padding:0}
+.favorite-btn{position:absolute;right:9px;top:9px;width:38px;height:38px;border-radius:50%;padding:0;background:#ffffffed;color:#606979;font-size:22px;z-index:2;box-shadow:0 2px 8px #0002}
+
+.favorite-btn.active{color:#f3a600}
+
+.modal{display:none;position:fixed;inset:0;background:#11182799;z-index:20;align-items:flex-end;justify-content:center;padding:0}
 
 .panel{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:560px;max-height:94vh;overflow:auto}
 
@@ -144,11 +148,33 @@ h1{font-size:clamp(25px,5vw,34px);margin:12px 0 7px;letter-spacing:-.7px}
 
 .profile-preview{width:85px;height:85px;object-fit:cover;border-radius:50%;background:#edf1fa;margin-top:10px}
 
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #18233a0c}
+
+.nav-btn{background:transparent;color:#7b8495;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;min-width:65px;font-size:11px;border-radius:12px}
+
+.nav-btn .nav-icon{font-size:22px;line-height:25px}
+
+.nav-btn.active{color:var(--blue);background:#eef2ff}
+
+.nav-post{background:var(--blue);color:white;border-radius:14px;padding:9px 12px;min-width:58px}
+
+.conversation{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+
+.conversation .avatar{width:48px;height:48px}
+
+.conversation-info{flex:1;min-width:0}
+
+.conversation-info strong{display:block}
+
+.conversation-info small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+
+.conversation-time{font-size:11px;color:var(--muted)}
+
 footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:175px}.modal{align-items:center;padding:16px}.panel{border-radius:18px}}
 
-@media(max-width:420px){header{padding:10px}.logo{font-size:21px}.header-actions button{padding:9px 10px;font-size:11px}}
+@media(max-width:420px){header{padding:10px}.logo{font-size:21px}.header-actions button{padding:9px 10px;font-size:11px}.nav-btn{min-width:57px;padding:5px 4px}}
 
 </style>
 
@@ -202,6 +228,20 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 <footer>MARKET — площадка объявлений</footer>
 
+<nav class="bottom-nav">
+
+  <button class="nav-btn active" data-tab="home"><span class="nav-icon">🏠</span>Главная</button>
+
+  <button class="nav-btn" data-tab="favorites"><span class="nav-icon">⭐</span>Избранное</button>
+
+  <button class="nav-btn" data-tab="messages"><span class="nav-icon">💬</span>Сообщения</button>
+
+  <button class="nav-btn nav-post" id="bottomPostButton"><span class="nav-icon">＋</span>Продать</button>
+
+  <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span>Профиль</button>
+
+</nav>
+
 <!-- Создание и редактирование объявления -->
 
 <div class="modal" id="modal">
@@ -214,77 +254,23 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
     <form id="form">
 
-      <div class="field">
+      <div class="field"><label for="category">1. Категория</label><select id="category" required></select></div>
 
-        <label for="category">1. Категория</label>
+      <div class="field hidden" id="kindWrap"><label for="kind">2. Что именно продаёте?</label><select id="kind"></select></div>
 
-        <select id="category" required></select>
+      <div class="field hidden" id="brandWrap"><label for="brand">3. Бренд / марка</label><select id="brand"></select></div>
 
-      </div>
+      <div class="field hidden" id="modelWrap"><label for="model">4. Модель</label><select id="model"></select></div>
 
-      <div class="field hidden" id="kindWrap">
+      <div class="field"><label for="title">Название объявления</label><input id="title" required maxlength="90" placeholder="Например, iPhone 13 128 GB"></div>
 
-        <label for="kind">2. Что именно продаёте?</label>
+      <div class="field"><label for="price">Цена в рублях</label><input id="price" type="number" min="1" required placeholder="Например, 35000"></div>
 
-        <select id="kind"></select>
+      <div class="field"><label for="region">Регион</label><select id="region" required></select></div>
 
-      </div>
+      <div class="field"><label for="city">Город</label><select id="city" required disabled><option value="">Сначала выберите регион</option></select></div>
 
-      <div class="field hidden" id="brandWrap">
-
-        <label for="brand">3. Бренд / марка</label>
-
-        <select id="brand"></select>
-
-      </div>
-
-      <div class="field hidden" id="modelWrap">
-
-        <label for="model">4. Модель</label>
-
-        <select id="model"></select>
-
-      </div>
-
-      <div class="field">
-
-        <label for="title">Название объявления</label>
-
-        <input id="title" required maxlength="90" placeholder="Например, iPhone 13 128 GB">
-
-      </div>
-
-      <div class="field">
-
-        <label for="price">Цена в рублях</label>
-
-        <input id="price" type="number" min="1" required placeholder="Например, 35000">
-
-      </div>
-
-      <div class="field">
-
-        <label for="region">Регион</label>
-
-        <select id="region" required></select>
-
-      </div>
-
-      <div class="field">
-
-        <label for="city">Город</label>
-
-        <select id="city" required disabled><option value="">Сначала выберите регион</option></select>
-
-      </div>
-
-      <div class="field">
-
-        <label for="description">Описание</label>
-
-        <textarea id="description" rows="4" maxlength="1200" placeholder="Состояние, комплект, доставка и другие детали"></textarea>
-
-      </div>
+      <div class="field"><label for="description">Описание</label><textarea id="description" rows="4" maxlength="1200" placeholder="Состояние, комплект, доставка и другие детали"></textarea></div>
 
       <div class="field">
 
@@ -292,7 +278,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
         <input id="adPhoto" type="file" accept="image/*">
 
-        <div class="hint">Можно загрузить фотографию товара. Максимальный размер — 8 МБ.</div>
+        <div class="hint">Максимальный размер — 8 МБ.</div>
 
         <img id="adPhotoPreview" class="upload-preview hidden" alt="Предпросмотр фотографии">
 
@@ -366,7 +352,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
       <img id="profileAvatarPreview" class="profile-preview hidden" alt="Аватар">
 
-      <div class="hint">Выберите фотографию с устройства. Она будет загружена в профиль.</div>
+      <div class="hint">Выберите фотографию с устройства.</div>
 
       <button class="primary" id="saveProfileButton" type="submit" style="width:100%;margin-top:16px">Сохранить профиль</button>
 
@@ -418,11 +404,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 
 <script>
 
-/* =========================
-
-   КАТАЛОГ — СОХРАНЁН
-
-========================= */
+/* КАТАЛОГ */
 
 const catalog = {
 
@@ -704,11 +686,7 @@ const catalog = {
 
 };
 
-/* =========================
-
-   РЕГИОНЫ — СОХРАНЕНЫ
-
-========================= */
+/* РЕГИОНЫ */
 
 const regions = {
 
@@ -764,11 +742,7 @@ const regions = {
 
 };
 
-/* =========================
-
-   SUPABASE И ПЕРЕМЕННЫЕ
-
-========================= */
+/* SUPABASE И ПЕРЕМЕННЫЕ */
 
 const SUPABASE_URL="https://vaxwzkxfzjyywrtjkrqk.supabase.co";
 
@@ -782,41 +756,21 @@ const $=id=>document.getElementById(id);
 
 const categories=Object.keys(catalog);
 
-let selected="Все";
+let selected="Все",ads=[],myAdsMode=false,favoritesMode=false,messagesMode=false;
 
-let ads=[];
+let editingAdId=null,currentChat=null,chatTimer=null,profile=null;
 
-let myAdsMode=false;
+let selectedAdPhoto=null,selectedAvatarPhoto=null;
 
-let editingAdId=null;
-
-let currentChat=null;
-
-let chatTimer=null;
-
-let profile=null;
-
-let selectedAdPhoto=null;
-
-let selectedAvatarPhoto=null;
-
-let currentProfileSellerId=null;
+let favorites=JSON.parse(localStorage.getItem("market_favorites")||"[]");
 
 function escapeHTML(value){
 
-  return String(value??"").replace(/[&<>"']/g,c=>({
-
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-
-  }[c]));
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 }
 
-function formatPrice(value){
-
-  return Number(value||0).toLocaleString("ru-RU")+" ₽";
-
-}
+function formatPrice(value){return Number(value||0).toLocaleString("ru-RU")+" ₽"}
 
 function showModal(id){$(id).style.display="flex"}
 
@@ -824,9 +778,7 @@ function hideModal(id){$(id).style.display="none"}
 
 function fillSelect(id,values,placeholder){
 
-  $(id).innerHTML=`<option value="">${escapeHTML(placeholder)}</option>`+
-
-    values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+  $(id).innerHTML=`<option value="">${escapeHTML(placeholder)}</option>`+values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
 
 }
 
@@ -862,31 +814,99 @@ function getTelegramName(){
 
 }
 
-/* =========================
+/* ИЗБРАННОЕ */
 
-   ЗАГРУЗКА ФОТОГРАФИЙ
+function saveFavorites(){
 
-========================= */
+  localStorage.setItem("market_favorites",JSON.stringify(favorites));
+
+}
+
+function isFavorite(id){return favorites.includes(String(id))}
+
+function toggleFavorite(id){
+
+  id=String(id);
+
+  favorites=isFavorite(id)?favorites.filter(x=>x!==id):[...favorites,id];
+
+  saveFavorites();
+
+  render();
+
+  if($("detailModal").style.display==="flex")openDetail(id);
+
+}
+
+function setActiveTab(tab){
+
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+
+}
+
+function showHome(){
+
+  myAdsMode=false;favoritesMode=false;messagesMode=false;selected="Все";
+
+  $("search").value="";
+
+  setActiveTab("home");
+
+  render();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function showFavorites(){
+
+  myAdsMode=false;favoritesMode=true;messagesMode=false;selected="Все";
+
+  $("search").value="";
+
+  setActiveTab("favorites");
+
+  render();
+
+}
+
+async function showMessages(){
+
+  myAdsMode=false;favoritesMode=false;messagesMode=true;
+
+  setActiveTab("messages");
+
+  $("sectionTitle").textContent="Сообщения";
+
+  $("count").textContent="";
+
+  $("categories").classList.add("hidden");
+
+  $("search").classList.add("hidden");
+
+  $("items").innerHTML='<div class="empty">Загружаем переписки...</div>';
+
+  await loadConversations();
+
+}
+
+function showProfileTab(){
+
+  setActiveTab("profile");
+
+  openMyProfile();
+
+}
+
+/* ФОТОГРАФИИ */
 
 function validateImage(file){
 
   if(!file)return false;
 
-  if(!file.type.startsWith("image/")){
+  if(!file.type.startsWith("image/")){alert("Выберите файл изображения.");return false}
 
-    alert("Выберите файл изображения.");
-
-    return false;
-
-  }
-
-  if(file.size>8*1024*1024){
-
-    alert("Фотография слишком большая. Максимум 8 МБ.");
-
-    return false;
-
-  }
+  if(file.size>8*1024*1024){alert("Фотография слишком большая. Максимум 8 МБ.");return false}
 
   return true;
 
@@ -900,15 +920,7 @@ async function uploadImage(file,folder){
 
   const path=`${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
 
-  const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{
-
-    upsert:false,
-
-    contentType:file.type,
-
-    cacheControl:"3600"
-
-  });
+  const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
 
   if(error)throw error;
 
@@ -922,11 +934,7 @@ async function uploadImage(file,folder){
 
 function photoMarkup(url,category){
 
-  if(url){
-
-    return `<img src="${escapeHTML(url)}" alt="Фото объявления" loading="lazy" onerror="this.style.display='none'">`;
-
-  }
+  if(url)return `<img src="${escapeHTML(url)}" alt="Фото объявления" loading="lazy">`;
 
   return emojiForCategory(category);
 
@@ -936,23 +944,9 @@ function setAdPhotoPreview(file){
 
   const img=$("adPhotoPreview");
 
-  if(!file){
+  if(!file){img.classList.add("hidden");img.removeAttribute("src");$("removeAdPhoto").classList.add("hidden");return}
 
-    img.classList.add("hidden");
-
-    img.removeAttribute("src");
-
-    $("removeAdPhoto").classList.add("hidden");
-
-    return;
-
-  }
-
-  img.src=URL.createObjectURL(file);
-
-  img.classList.remove("hidden");
-
-  $("removeAdPhoto").classList.remove("hidden");
+  img.src=URL.createObjectURL(file);img.classList.remove("hidden");$("removeAdPhoto").classList.remove("hidden");
 
 }
 
@@ -960,27 +954,13 @@ function setAvatarPreview(file){
 
   const img=$("profileAvatarPreview");
 
-  if(!file){
+  if(!file){img.classList.add("hidden");img.removeAttribute("src");return}
 
-    img.classList.add("hidden");
-
-    img.removeAttribute("src");
-
-    return;
-
-  }
-
-  img.src=URL.createObjectURL(file);
-
-  img.classList.remove("hidden");
+  img.src=URL.createObjectURL(file);img.classList.remove("hidden");
 
 }
 
-/* =========================
-
-   ПРОФИЛЬ
-
-========================= */
+/* ПРОФИЛЬ */
 
 async function loadProfile(){
 
@@ -990,37 +970,19 @@ async function loadProfile(){
 
   const defaultTelegram=tgUser?.username||"";
 
-  const {data,error}=await db.from("seller_profiles")
-
-    .select("*").eq("seller_id",sellerId).maybeSingle();
+  const {data,error}=await db.from("seller_profiles").select("*").eq("seller_id",sellerId).maybeSingle();
 
   if(error)console.error("Ошибка профиля:",error);
 
-  if(data){
+  if(data){profile=data}
 
-    profile=data;
+  else{
 
-  }else{
+    profile={seller_id:sellerId,name:defaultName,telegram:defaultTelegram,avatar_url:""};
 
-    profile={
+    const {data:created,error:createError}=await db.from("seller_profiles").upsert(profile,{onConflict:"seller_id"}).select().single();
 
-      seller_id:sellerId,
-
-      name:defaultName,
-
-      telegram:defaultTelegram,
-
-      avatar_url:""
-
-    };
-
-    const {data:created,error:createError}=await db.from("seller_profiles")
-
-      .upsert(profile,{onConflict:"seller_id"}).select().single();
-
-    if(createError)console.error("Не удалось создать профиль:",createError);
-
-    else profile=created;
+    if(createError)console.error("Не удалось создать профиль:",createError);else profile=created;
 
   }
 
@@ -1034,9 +996,7 @@ async function getSeller(id){
 
   if(id===sellerId&&profile)return profile;
 
-  const {data,error}=await db.from("seller_profiles")
-
-    .select("*").eq("seller_id",id).maybeSingle();
+  const {data,error}=await db.from("seller_profiles").select("*").eq("seller_id",id).maybeSingle();
 
   if(error)console.error(error);
 
@@ -1046,19 +1006,13 @@ async function getSeller(id){
 
 function avatarMarkup(url){
 
-  return url
-
-    ?`<img src="${escapeHTML(url)}" alt="Аватар" onerror="this.style.display='none'">`
-
-    :"👤";
+  return url?`<img src="${escapeHTML(url)}" alt="Аватар">`:"👤";
 
 }
 
 async function openMyProfile(){
 
   await loadProfile();
-
-  currentProfileSellerId=sellerId;
 
   $("profileHeading").textContent="Мой профиль";
 
@@ -1072,19 +1026,9 @@ async function openProfile(id){
 
   const seller=await getSeller(id);
 
-  currentProfileSellerId=id;
-
   $("profileHeading").textContent=id===sellerId?"Мой профиль":"Профиль продавца";
 
-  if(!seller){
-
-    $("profileContent").innerHTML='<div class="empty">Профиль продавца не найден.</div>';
-
-    showModal("profileModal");
-
-    return;
-
-  }
+  if(!seller){$("profileContent").innerHTML='<div class="empty">Профиль продавца не найден.</div>';showModal("profileModal");return}
 
   renderProfile(seller,id===sellerId);
 
@@ -1122,13 +1066,7 @@ function renderProfile(seller,isOwn){
 
     `:""}
 
-    ${seller.telegram?`
-
-      <a href="https://t.me/${encodeURIComponent(seller.telegram.replace(/^@/,""))}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px">
-
-        <button class="secondary" style="width:100%">Открыть Telegram</button>
-
-      </a>`:""}
+    ${seller.telegram?`<a href="https://t.me/${encodeURIComponent(seller.telegram.replace(/^@/,""))}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px"><button class="secondary" style="width:100%">Открыть Telegram</button></a>`:""}
 
     <h3>Объявления продавца</h3>
 
@@ -1138,13 +1076,7 @@ function renderProfile(seller,isOwn){
 
         ${a.photo_url?`<img class="my-ad-thumb" src="${escapeHTML(a.photo_url)}" alt="">`:`<div class="my-ad-thumb" style="display:grid;place-items:center;font-size:25px">${emojiForCategory(a.category)}</div>`}
 
-        <div class="my-ad-info">
-
-          <strong>${escapeHTML(a.title)}</strong>
-
-          <small>${formatPrice(a.price)} · ${escapeHTML(a.city||"")} · ${a.status==="sold"?"Продано":"Активно"}</small>
-
-        </div>
+        <div class="my-ad-info"><strong>${escapeHTML(a.title)}</strong><small>${formatPrice(a.price)} · ${escapeHTML(a.city||"")} · ${a.status==="sold"?"Продано":"Активно"}</small></div>
 
         <button class="secondary" type="button" data-profile-ad="${escapeHTML(a.id)}">Открыть</button>
 
@@ -1164,13 +1096,9 @@ function openEditProfile(){
 
   $("profileAvatarFile").value="";
 
-  selectedAvatarPhoto=null;
+  selectedAvatarPhoto=null;setAvatarPreview(null);
 
-  setAvatarPreview(null);
-
-  hideModal("profileModal");
-
-  showModal("editProfileModal");
+  hideModal("profileModal");showModal("editProfileModal");
 
 }
 
@@ -1178,75 +1106,31 @@ async function saveProfile(e){
 
   e.preventDefault();
 
-  const updated={
-
-    seller_id:sellerId,
-
-    name:$("profileName").value.trim(),
-
-    telegram:$("profileTelegram").value.trim().replace(/^@/,""),
-
-    avatar_url:profile?.avatar_url||""
-
-  };
+  const updated={seller_id:sellerId,name:$("profileName").value.trim(),telegram:$("profileTelegram").value.trim().replace(/^@/,""),avatar_url:profile?.avatar_url||""};
 
   if(!updated.name)return alert("Укажите имя");
 
-  const button=$("saveProfileButton");
-
-  button.disabled=true;
-
-  button.textContent="Сохраняем...";
+  const button=$("saveProfileButton");button.disabled=true;button.textContent="Сохраняем...";
 
   try{
 
-    if(selectedAvatarPhoto){
+    if(selectedAvatarPhoto)updated.avatar_url=await uploadImage(selectedAvatarPhoto,"avatars/"+sellerId);
 
-      updated.avatar_url=await uploadImage(selectedAvatarPhoto,"avatars/"+sellerId);
-
-    }
-
-    const {data,error}=await db.from("seller_profiles")
-
-      .upsert(updated,{onConflict:"seller_id"}).select().single();
+    const {data,error}=await db.from("seller_profiles").upsert(updated,{onConflict:"seller_id"}).select().single();
 
     if(error)throw error;
 
-    profile=data;
+    profile=data;selectedAvatarPhoto=null;hideModal("editProfileModal");await openMyProfile();alert("Профиль сохранён!");
 
-    selectedAvatarPhoto=null;
+  }catch(error){alert("Ошибка сохранения профиля: "+error.message)}
 
-    hideModal("editProfileModal");
-
-    await openMyProfile();
-
-    alert("Профиль сохранён!");
-
-  }catch(error){
-
-    alert("Ошибка сохранения профиля: "+error.message);
-
-  }finally{
-
-    button.disabled=false;
-
-    button.textContent="Сохранить профиль";
-
-  }
+  finally{button.disabled=false;button.textContent="Сохранить профиль"}
 
 }
 
-/* =========================
+/* КАТАЛОГ И РЕГИОНЫ */
 
-   КАТАЛОГ И РЕГИОНЫ
-
-========================= */
-
-function fillRegions(){
-
-  fillSelect("region",Object.keys(regions),"Выберите регион");
-
-}
+function fillRegions(){fillSelect("region",Object.keys(regions),"Выберите регион")}
 
 function updateCities(){
 
@@ -1260,11 +1144,7 @@ function updateCities(){
 
 function renderCats(){
 
-  $("categories").innerHTML=["Все",...categories].map((c,i)=>
-
-    `<button type="button" class="cat ${selected===c?"active":""}" data-category-index="${i}">${escapeHTML(c)}</button>`
-
-  ).join("");
+  $("categories").innerHTML=["Все",...categories].map((c,i)=>`<button type="button" class="cat ${selected===c?"active":""}" data-category-index="${i}">${escapeHTML(c)}</button>`).join("");
 
 }
 
@@ -1292,27 +1172,29 @@ function emojiForCategory(category){
 
 function render(){
 
+  $("categories").classList.remove("hidden");
+
+  $("search").classList.remove("hidden");
+
+  messagesMode=false;
+
   renderCats();
 
   const query=$("search").value.trim().toLowerCase();
 
-  let filtered=ads.filter(a=>
-
-    (selected==="Все"||a.category===selected)&&
-
-    a.status!=="deleted"&&
-
-    [a.title,a.brand,a.model,a.kind,a.city,a.region,a.description]
-
-      .join(" ").toLowerCase().includes(query)
-
-  );
+  let filtered=ads.filter(a=>(selected==="Все"||a.category===selected)&&a.status!=="deleted"&&[a.title,a.brand,a.model,a.kind,a.city,a.region,a.description].join(" ").toLowerCase().includes(query));
 
   if(myAdsMode){
 
     filtered=filtered.filter(a=>a.seller_id===sellerId);
 
     $("sectionTitle").textContent="Мои объявления";
+
+  }else if(favoritesMode){
+
+    filtered=filtered.filter(a=>isFavorite(a.id));
+
+    $("sectionTitle").textContent="Избранное ⭐";
 
   }else{
 
@@ -1326,6 +1208,8 @@ function render(){
 
     <article class="card" data-ad-id="${escapeHTML(a.id)}">
 
+      <button class="favorite-btn ${isFavorite(a.id)?"active":""}" type="button" data-favorite="${escapeHTML(a.id)}" aria-label="Добавить в избранное">${isFavorite(a.id)?"★":"☆"}</button>
+
       <div class="photo">${photoMarkup(a.photo_url,a.category)}</div>
 
       <div class="info">
@@ -1334,17 +1218,7 @@ function render(){
 
         <div class="price">${formatPrice(a.price)}</div>
 
-        <div class="meta">
-
-          ${escapeHTML([a.brand,a.model].filter(Boolean).join(" · "))}
-
-          <br>
-
-          ${escapeHTML([a.city,a.region].filter(Boolean).join(", "))}
-
-          · ${escapeHTML(a.category)}
-
-        </div>
+        <div class="meta">${escapeHTML([a.brand,a.model].filter(Boolean).join(" · "))}<br>${escapeHTML([a.city,a.region].filter(Boolean).join(", "))} · ${escapeHTML(a.category)}</div>
 
         ${a.status==="sold"?'<span class="status sold">Продано</span>':'<span class="status">Активно</span>'}
 
@@ -1352,7 +1226,7 @@ function render(){
 
     </article>
 
-  `).join(""):`<div class="empty">${myAdsMode?"У вас пока нет объявлений. Нажмите «Разместить».":"Пока нет объявлений. Разместите первое или измените запрос."}</div>`;
+  `).join(""):`<div class="empty">${favoritesMode?"В избранном пока пусто. Нажимай ☆ на понравившихся объявлениях.":myAdsMode?"У вас пока нет объявлений. Нажмите «Разместить».":"Пока нет объявлений. Разместите первое или измените запрос."}</div>`;
 
 }
 
@@ -1362,15 +1236,11 @@ async function loadAds(){
 
   try{
 
-    const {data,error}=await db.from("market_ads")
-
-      .select("*").order("created_at",{ascending:false});
+    const {data,error}=await db.from("market_ads").select("*").order("created_at",{ascending:false});
 
     if(error)throw error;
 
-    ads=data||[];
-
-    render();
+    ads=data||[];render();
 
   }catch(error){
 
@@ -1382,11 +1252,7 @@ async function loadAds(){
 
 }
 
-/* =========================
-
-   ФОРМА ОБЪЯВЛЕНИЯ
-
-========================= */
+/* ФОРМА ОБЪЯВЛЕНИЯ */
 
 function updateCatalog(){
 
@@ -1410,13 +1276,9 @@ function updateCatalog(){
 
 function updateBrands(){
 
-  const cat=$("category").value;
+  const cat=$("category").value,kind=$("kind").value;
 
-  const kind=$("kind").value;
-
-  $("brandWrap").classList.add("hidden");
-
-  $("modelWrap").classList.add("hidden");
+  $("brandWrap").classList.add("hidden");$("modelWrap").classList.add("hidden");
 
   if(!catalog[cat]?.[kind])return;
 
@@ -1428,11 +1290,7 @@ function updateBrands(){
 
 function updateModels(){
 
-  const cat=$("category").value;
-
-  const kind=$("kind").value;
-
-  const brand=$("brand").value;
+  const cat=$("category").value,kind=$("kind").value,brand=$("brand").value;
 
   $("modelWrap").classList.add("hidden");
 
@@ -1448,63 +1306,35 @@ function updateModels(){
 
 function openForm(ad=null){
 
-  $("form").reset();
-
-  editingAdId=ad?.id||null;
-
-  selectedAdPhoto=null;
-
-  setAdPhotoPreview(null);
+  $("form").reset();editingAdId=ad?.id||null;selectedAdPhoto=null;setAdPhotoPreview(null);
 
   $("formHeading").textContent=ad?"Редактировать объявление":"Новое объявление";
 
   $("submitButton").textContent=ad?"Сохранить изменения":"Опубликовать объявление";
 
-  fillSelect("category",categories,"Выберите категорию");
-
-  fillRegions();
+  fillSelect("category",categories,"Выберите категорию");fillRegions();
 
   ["kindWrap","brandWrap","modelWrap"].forEach(id=>$(id).classList.add("hidden"));
 
-  $("city").innerHTML='<option value="">Сначала выберите регион</option>';
-
-  $("city").disabled=true;
+  $("city").innerHTML='<option value="">Сначала выберите регион</option>';$("city").disabled=true;
 
   if(ad){
 
-    $("category").value=ad.category||"";
+    $("category").value=ad.category||"";updateCatalog();
 
-    updateCatalog();
+    $("kind").value=ad.kind||"";updateBrands();
 
-    $("kind").value=ad.kind||"";
-
-    updateBrands();
-
-    $("brand").value=ad.brand||"";
-
-    updateModels();
+    $("brand").value=ad.brand||"";updateModels();
 
     $("model").value=ad.model||"";
 
-    $("title").value=ad.title||"";
+    $("title").value=ad.title||"";$("price").value=ad.price||"";
 
-    $("price").value=ad.price||"";
-
-    $("region").value=ad.region||"";
-
-    updateCities();
-
-    $("city").value=ad.city||"";
+    $("region").value=ad.region||"";updateCities();$("city").value=ad.city||"";
 
     $("description").value=ad.description||"";
 
-    if(ad.photo_url){
-
-      $("adPhotoPreview").src=ad.photo_url;
-
-      $("adPhotoPreview").classList.remove("hidden");
-
-    }
+    if(ad.photo_url){$("adPhotoPreview").src=ad.photo_url;$("adPhotoPreview").classList.remove("hidden")}
 
   }
 
@@ -1512,33 +1342,15 @@ function openForm(ad=null){
 
 }
 
-function closeForm(){
+function closeForm(){hideModal("modal");editingAdId=null;selectedAdPhoto=null}
 
-  hideModal("modal");
+function findAd(id){return ads.find(a=>String(a.id)===String(id))}
 
-  editingAdId=null;
-
-  selectedAdPhoto=null;
-
-}
-
-function findAd(id){
-
-  return ads.find(a=>String(a.id)===String(id));
-
-}
-
-/* =========================
-
-   ПРОСМОТР ОБЪЯВЛЕНИЯ
-
-========================= */
+/* ПРОСМОТР ОБЪЯВЛЕНИЯ */
 
 async function openDetail(id){
 
-  const ad=findAd(id);
-
-  if(!ad)return;
+  const ad=findAd(id);if(!ad)return;
 
   const seller=ad.seller_id?await getSeller(ad.seller_id):null;
 
@@ -1546,15 +1358,13 @@ async function openDetail(id){
 
   $("detailContent").innerHTML=`
 
-    <div class="detail-photo">
-
-      ${ad.photo_url?`<img src="${escapeHTML(ad.photo_url)}" alt="${escapeHTML(ad.title)}">`:emojiForCategory(ad.category)}
-
-    </div>
+    <div class="detail-photo">${ad.photo_url?`<img src="${escapeHTML(ad.photo_url)}" alt="${escapeHTML(ad.title)}">`:emojiForCategory(ad.category)}</div>
 
     <h2>${escapeHTML(ad.title)}</h2>
 
     <div class="detail-price">${formatPrice(ad.price)}</div>
+
+    <button class="${isFavorite(ad.id)?"success":"light"}" id="detailFavoriteButton" type="button" style="width:100%;margin-bottom:10px">${isFavorite(ad.id)?"★ В избранном":"☆ Добавить в избранное"}</button>
 
     ${ad.status==="sold"?'<span class="status sold">Продано</span>':'<span class="status">Активно</span>'}
 
@@ -1600,41 +1410,23 @@ async function openDetail(id){
 
   `;
 
+  $("detailFavoriteButton").addEventListener("click",()=>toggleFavorite(ad.id));
+
   $("detailChatButton")?.addEventListener("click",()=>openChat(ad));
 
-  $("detailEditButton")?.addEventListener("click",()=>{
-
-    hideModal("detailModal");
-
-    openForm(ad);
-
-  });
+  $("detailEditButton")?.addEventListener("click",()=>{hideModal("detailModal");openForm(ad)});
 
   showModal("detailModal");
 
 }
 
-/* =========================
-
-   МОИ ОБЪЯВЛЕНИЯ
-
-========================= */
+/* МОИ ОБЪЯВЛЕНИЯ */
 
 async function openMyAds(){
 
-  myAdsMode=true;
+  myAdsMode=true;favoritesMode=false;selected="Все";render();renderMyAds();
 
-  selected="Все";
-
-  render();
-
-  renderMyAds();
-
-  hideModal("detailModal");
-
-  hideModal("profileModal");
-
-  showModal("myAdsModal");
+  hideModal("detailModal");hideModal("profileModal");showModal("myAdsModal");
 
 }
 
@@ -1682,109 +1474,55 @@ function renderMyAds(){
 
 async function toggleSold(id){
 
-  const ad=findAd(id);
-
-  if(!ad||ad.seller_id!==sellerId)return;
+  const ad=findAd(id);if(!ad||ad.seller_id!==sellerId)return;
 
   const newStatus=ad.status==="sold"?"active":"sold";
 
-  const {error}=await db.from("market_ads")
+  const {error}=await db.from("market_ads").update({status:newStatus,updated_at:new Date().toISOString()}).eq("id",id).eq("seller_id",sellerId);
 
-    .update({status:newStatus,updated_at:new Date().toISOString()})
+  if(error){alert("Не удалось изменить статус: "+error.message);return}
 
-    .eq("id",id).eq("seller_id",sellerId);
-
-  if(error){
-
-    alert("Не удалось изменить статус: "+error.message);
-
-    return;
-
-  }
-
-  await loadAds();
-
-  renderMyAds();
+  await loadAds();renderMyAds();
 
 }
 
 async function deleteAd(id){
 
-  const ad=findAd(id);
-
-  if(!ad||ad.seller_id!==sellerId)return;
+  const ad=findAd(id);if(!ad||ad.seller_id!==sellerId)return;
 
   if(!confirm("Вы действительно хотите удалить объявление?"))return;
 
-  const {error}=await db.from("market_ads")
+  const {error}=await db.from("market_ads").delete().eq("id",id).eq("seller_id",sellerId);
 
-    .delete().eq("id",id).eq("seller_id",sellerId);
+  if(error){alert("Не удалось удалить объявление: "+error.message);return}
 
-  if(error){
-
-    alert("Не удалось удалить объявление: "+error.message);
-
-    return;
-
-  }
-
-  await loadAds();
-
-  renderMyAds();
+  await loadAds();renderMyAds();
 
 }
 
-/* =========================
+/* ЧАТ */
 
-   ЧАТ
+async function openChat(ad,otherId=null){
 
-========================= */
+  const receiver=otherId||ad.seller_id;
 
-async function openChat(ad){
+  if(!receiver){alert("У этого объявления пока нет данных продавца.");return}
 
-  if(!ad.seller_id){
+  if(receiver===sellerId){alert("Это ваше объявление.");return}
 
-    alert("У этого объявления пока нет данных продавца.");
-
-    return;
-
-  }
-
-  if(ad.seller_id===sellerId){
-
-    alert("Это ваше объявление.");
-
-    return;
-
-  }
-
-  currentChat={
-
-    ad_id:ad.id,
-
-    seller_id:ad.seller_id,
-
-    receiver_id:ad.seller_id
-
-  };
+  currentChat={ad_id:ad.id,seller_id:ad.seller_id,receiver_id:receiver};
 
   $("chatHeading").textContent="Чат: "+ad.title;
 
   $("messageList").innerHTML='<div class="empty">Загружаем сообщения...</div>';
 
-  hideModal("detailModal");
-
-  showModal("chatModal");
+  hideModal("detailModal");showModal("chatModal");
 
   await loadMessages();
 
   if(chatTimer)clearInterval(chatTimer);
 
-  chatTimer=setInterval(()=>{
-
-    if($("chatModal").style.display==="flex")loadMessages();
-
-  },5000);
+  chatTimer=setInterval(()=>{if($("chatModal").style.display==="flex")loadMessages()},5000);
 
 }
 
@@ -1792,29 +1530,15 @@ async function loadMessages(){
 
   if(!currentChat)return;
 
-  const {data,error}=await db.from("market_messages")
-
-    .select("*")
-
-    .eq("ad_id",currentChat.ad_id)
+  const {data,error}=await db.from("market_messages").select("*").eq("ad_id",currentChat.ad_id)
 
     .or(`and(sender_id.eq.${sellerId},receiver_id.eq.${currentChat.receiver_id}),and(sender_id.eq.${currentChat.receiver_id},receiver_id.eq.${sellerId})`)
 
     .order("created_at",{ascending:true});
 
-  if(error){
+  if(error){console.error(error);$("messageList").innerHTML='<div class="empty">Не удалось загрузить сообщения.</div>';return}
 
-    console.error(error);
-
-    $("messageList").innerHTML='<div class="empty">Не удалось загрузить сообщения.</div>';
-
-    return;
-
-  }
-
-  const list=$("messageList");
-
-  const wasAtBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+  const list=$("messageList"),wasAtBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
 
   $("messageList").innerHTML=(data||[]).length?data.map(m=>`
 
@@ -1834,99 +1558,167 @@ async function loadMessages(){
 
 async function sendMessage(e){
 
-  e.preventDefault();
+  e.preventDefault();if(!currentChat)return;
 
-  if(!currentChat)return;
+  const message=$("chatInput").value.trim();if(!message)return;
 
-  const message=$("chatInput").value.trim();
-
-  if(!message)return;
-
-  const button=$("sendButton");
-
-  button.disabled=true;
+  const button=$("sendButton");button.disabled=true;
 
   try{
 
     const {error}=await db.from("market_messages").insert([{
 
-      ad_id:currentChat.ad_id,
-
-      sender_id:sellerId,
-
-      receiver_id:currentChat.receiver_id,
-
-      message
+      ad_id:currentChat.ad_id,sender_id:sellerId,receiver_id:currentChat.receiver_id,message
 
     }]);
 
     if(error)throw error;
 
-    $("chatInput").value="";
+    $("chatInput").value="";await loadMessages();
 
-    await loadMessages();
+  }catch(error){alert("Не удалось отправить сообщение: "+error.message)}
 
-  }catch(error){
-
-    alert("Не удалось отправить сообщение: "+error.message);
-
-  }finally{
-
-    button.disabled=false;
-
-  }
+  finally{button.disabled=false}
 
 }
 
 function closeChat(){
 
-  hideModal("chatModal");
+  hideModal("chatModal");if(chatTimer)clearInterval(chatTimer);
 
-  if(chatTimer)clearInterval(chatTimer);
-
-  chatTimer=null;
-
-  currentChat=null;
+  chatTimer=null;currentChat=null;
 
 }
 
-/* =========================
+/* СПИСОК ПЕРЕПИСОК */
 
-   СОХРАНЕНИЕ ОБЪЯВЛЕНИЯ
+async function loadConversations(){
 
-========================= */
+  const {data,error}=await db.from("market_messages").select("*")
+
+    .or(`sender_id.eq.${sellerId},receiver_id.eq.${sellerId}`)
+
+    .order("created_at",{ascending:false});
+
+  if(error){
+
+    console.error(error);
+
+    $("items").innerHTML='<div class="empty">Не удалось загрузить переписки: '+escapeHTML(error.message)+'</div>';
+
+    return;
+
+  }
+
+  const grouped=new Map();
+
+  for(const msg of data||[]){
+
+    const other=msg.sender_id===sellerId?msg.receiver_id:msg.sender_id;
+
+    const key=String(msg.ad_id)+"_"+String(other);
+
+    if(!grouped.has(key))grouped.set(key,{ad_id:msg.ad_id,other_id:other,last:msg});
+
+  }
+
+  const conversations=[...grouped.values()];
+
+  if(!conversations.length){
+
+    $("items").innerHTML='<div class="empty">Пока нет переписок.<br>Открой объявление и нажми «Написать продавцу».</div>';
+
+    return;
+
+  }
+
+  const adIds=[...new Set(conversations.map(c=>c.ad_id))];
+
+  const sellerIds=[...new Set(conversations.map(c=>c.other_id))];
+
+  const [{data:adData},{data:profileData}]=await Promise.all([
+
+    db.from("market_ads").select("*").in("id",adIds),
+
+    db.from("seller_profiles").select("*").in("seller_id",sellerIds)
+
+  ]);
+
+  const adMap=new Map((adData||[]).map(a=>[String(a.id),a]));
+
+  const profileMap=new Map((profileData||[]).map(p=>[String(p.seller_id),p]));
+
+  $("items").innerHTML=conversations.map(c=>{
+
+    const ad=adMap.get(String(c.ad_id));
+
+    const seller=profileMap.get(String(c.other_id));
+
+    return `
+
+      <div class="conversation" data-conversation-ad="${escapeHTML(c.ad_id)}" data-conversation-user="${escapeHTML(c.other_id)}">
+
+        <div class="avatar">${avatarMarkup(seller?.avatar_url)}</div>
+
+        <div class="conversation-info">
+
+          <strong>${escapeHTML(seller?.name||"Пользователь")}</strong>
+
+          <small>${escapeHTML(ad?.title||"Объявление")}: ${escapeHTML(c.last.message)}</small>
+
+        </div>
+
+        <div class="conversation-time">${new Date(c.last.created_at).toLocaleDateString("ru-RU")}</div>
+
+      </div>
+
+    `;
+
+  }).join("");
+
+}
+
+$("items").addEventListener("click",e=>{
+
+  const conversation=e.target.closest("[data-conversation-ad]");
+
+  if(conversation){
+
+    const ad=findAd(conversation.dataset.conversationAd);
+
+    if(ad)openChat(ad,conversation.dataset.conversationUser);
+
+    else openChat({id:conversation.dataset.conversationAd,title:"Объявление",seller_id:conversation.dataset.conversationUser},conversation.dataset.conversationUser);
+
+    return;
+
+  }
+
+  const favorite=e.target.closest("[data-favorite]");
+
+  if(favorite){e.stopPropagation();toggleFavorite(favorite.dataset.favorite);return}
+
+  const card=e.target.closest("[data-ad-id]");
+
+  if(card)openDetail(card.dataset.adId);
+
+});
+
+/* СОХРАНЕНИЕ ОБЪЯВЛЕНИЯ */
 
 $("form").addEventListener("submit",async e=>{
 
   e.preventDefault();
 
-  const button=$("submitButton");
+  const button=$("submitButton"),wasEditing=!!editingAdId,oldAd=wasEditing?findAd(editingAdId):null;
 
-  const wasEditing=!!editingAdId;
-
-  const oldAd=wasEditing?findAd(editingAdId):null;
-
-  const cat=$("category").value;
-
-  const kind=$("kind").value;
-
-  const brand=$("brand").value;
-
-  const model=$("model").value;
+  const cat=$("category").value,kind=$("kind").value,brand=$("brand").value,model=$("model").value;
 
   if(!cat)return alert("Выберите категорию");
 
-  if(catalog[cat]&&(!kind||!brand||!model)){
+  if(catalog[cat]&&(!kind||!brand||!model))return alert("Выберите тип, бренд и модель.");
 
-    return alert("Выберите тип, бренд и модель.");
-
-  }
-
-  if(!$("region").value||!$("city").value){
-
-    return alert("Выберите регион и город");
-
-  }
+  if(!$("region").value||!$("city").value)return alert("Выберите регион и город");
 
   const price=Number($("price").value);
 
@@ -1934,29 +1726,13 @@ $("form").addEventListener("submit",async e=>{
 
   const ad={
 
-    title:$("title").value.trim(),
+    title:$("title").value.trim(),price,category:cat,kind,brand,model,
 
-    price,
+    region:$("region").value,city:$("city").value,
 
-    category:cat,
+    description:$("description").value.trim(),seller_id:sellerId,
 
-    kind,
-
-    brand,
-
-    model,
-
-    region:$("region").value,
-
-    city:$("city").value,
-
-    description:$("description").value.trim(),
-
-    seller_id:sellerId,
-
-    status:oldAd?.status||"active",
-
-    updated_at:new Date().toISOString(),
+    status:oldAd?.status||"active",updated_at:new Date().toISOString(),
 
     photo_url:oldAd?.photo_url||null
 
@@ -1964,67 +1740,39 @@ $("form").addEventListener("submit",async e=>{
 
   if(!ad.title)return alert("Укажите название объявления");
 
-  button.disabled=true;
-
-  button.textContent=wasEditing?"Сохраняем...":"Публикуем...";
+  button.disabled=true;button.textContent=wasEditing?"Сохраняем...":"Публикуем...";
 
   try{
 
-    if(selectedAdPhoto){
-
-      ad.photo_url=await uploadImage(selectedAdPhoto,"ads/"+sellerId);
-
-    }
+    if(selectedAdPhoto)ad.photo_url=await uploadImage(selectedAdPhoto,"ads/"+sellerId);
 
     let result;
 
-    if(wasEditing){
+    if(wasEditing)result=await db.from("market_ads").update(ad).eq("id",editingAdId).eq("seller_id",sellerId);
 
-      result=await db.from("market_ads")
-
-        .update(ad).eq("id",editingAdId).eq("seller_id",sellerId);
-
-    }else{
-
-      result=await db.from("market_ads").insert([ad]);
-
-    }
+    else result=await db.from("market_ads").insert([ad]);
 
     if(result.error)throw result.error;
 
-    closeForm();
-
-    await loadAds();
+    closeForm();await loadAds();
 
     alert(wasEditing?"Объявление обновлено!":"Объявление опубликовано!");
 
-  }catch(error){
+  }catch(error){console.error(error);alert("Не удалось сохранить объявление: "+error.message)}
 
-    console.error(error);
-
-    alert("Не удалось сохранить объявление: "+error.message);
-
-  }finally{
-
-    button.disabled=false;
-
-    button.textContent="Опубликовать объявление";
-
-  }
+  finally{button.disabled=false;button.textContent="Опубликовать объявление"}
 
 });
 
-/* =========================
-
-   СОБЫТИЯ И КНОПКИ
-
-========================= */
+/* СОБЫТИЯ */
 
 $("profileForm").addEventListener("submit",saveProfile);
 
 $("chatForm").addEventListener("submit",sendMessage);
 
 $("openFormButton").addEventListener("click",()=>openForm());
+
+$("bottomPostButton").addEventListener("click",()=>openForm());
 
 $("closeFormButton").addEventListener("click",closeForm);
 
@@ -2042,43 +1790,35 @@ $("profileButton").addEventListener("click",openMyProfile);
 
 $("myAdsButton").addEventListener("click",openMyAds);
 
-$("homeButton").addEventListener("click",()=>{
+$("homeButton").addEventListener("click",showHome);
 
-  myAdsMode=false;
+document.querySelector(".bottom-nav").addEventListener("click",e=>{
 
-  selected="Все";
+  const button=e.target.closest("[data-tab]");
 
-  $("search").value="";
+  if(!button)return;
 
-  render();
+  const tab=button.dataset.tab;
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(tab==="home")showHome();
+
+  if(tab==="favorites")showFavorites();
+
+  if(tab==="messages")showMessages();
+
+  if(tab==="profile")showProfileTab();
 
 });
 
 $("categories").addEventListener("click",e=>{
 
-  const button=e.target.closest("[data-category-index]");
-
-  if(!button)return;
+  const button=e.target.closest("[data-category-index]");if(!button)return;
 
   const index=Number(button.dataset.categoryIndex);
 
   selected=index===0?"Все":categories[index-1];
 
-  myAdsMode=false;
-
-  render();
-
-});
-
-$("items").addEventListener("click",e=>{
-
-  const card=e.target.closest("[data-ad-id]");
-
-  if(!card)return;
-
-  openDetail(card.dataset.adId);
+  myAdsMode=false;favoritesMode=false;render();
 
 });
 
@@ -2094,29 +1834,11 @@ $("profileContent").addEventListener("click",e=>{
 
   const adButton=e.target.closest("[data-profile-ad]");
 
-  if(adButton){
+  if(adButton){hideModal("profileModal");openDetail(adButton.dataset.profileAd);return}
 
-    hideModal("profileModal");
+  if(e.target.closest("#editOwnProfileButton")){openEditProfile();return}
 
-    openDetail(adButton.dataset.profileAd);
-
-    return;
-
-  }
-
-  if(e.target.closest("#editOwnProfileButton")){
-
-    openEditProfile();
-
-    return;
-
-  }
-
-  if(e.target.closest("#profileMyAdsButton")){
-
-    openMyAds();
-
-  }
+  if(e.target.closest("#profileMyAdsButton"))openMyAds();
 
 });
 
@@ -2134,13 +1856,7 @@ $("myAdsContent").addEventListener("click",e=>{
 
     const ad=findAd(edit.dataset.editAd);
 
-    if(ad){
-
-      hideModal("myAdsModal");
-
-      openForm(ad);
-
-    }
+    if(ad){hideModal("myAdsModal");openForm(ad)}
 
   }
 
@@ -2148,39 +1864,15 @@ $("myAdsContent").addEventListener("click",e=>{
 
   if(del)deleteAd(del.dataset.deleteAd);
 
-  if(open){
+  if(open){hideModal("myAdsModal");openDetail(open.dataset.openMyAd)}
 
-    hideModal("myAdsModal");
-
-    openDetail(open.dataset.openMyAd);
-
-  }
-
-  if(e.target.closest("#editMyProfileButton")){
-
-    hideModal("myAdsModal");
-
-    openEditProfile();
-
-  }
+  if(e.target.closest("#editMyProfileButton")){hideModal("myAdsModal");openEditProfile()}
 
 });
 
-$("search").addEventListener("input",()=>{
+$("search").addEventListener("input",()=>{myAdsMode=false;favoritesMode=false;render()});
 
-  myAdsMode=false;
-
-  render();
-
-});
-
-$("searchButton").addEventListener("click",()=>{
-
-  myAdsMode=false;
-
-  render();
-
-});
+$("searchButton").addEventListener("click",()=>{myAdsMode=false;favoritesMode=false;render()});
 
 $("region").addEventListener("change",updateCities);
 
@@ -2198,81 +1890,39 @@ $("model").addEventListener("change",()=>{
 
 });
 
-/* Выбор фото объявления */
+/* ВЫБОР ФОТО */
 
 $("adPhoto").addEventListener("change",()=>{
 
   const file=$("adPhoto").files[0];
 
-  if(!file){
+  if(!file){selectedAdPhoto=null;setAdPhotoPreview(null);return}
 
-    selectedAdPhoto=null;
+  if(!validateImage(file)){$("adPhoto").value="";selectedAdPhoto=null;return}
 
-    setAdPhotoPreview(null);
-
-    return;
-
-  }
-
-  if(!validateImage(file)){
-
-    $("adPhoto").value="";
-
-    selectedAdPhoto=null;
-
-    return;
-
-  }
-
-  selectedAdPhoto=file;
-
-  setAdPhotoPreview(file);
+  selectedAdPhoto=file;setAdPhotoPreview(file);
 
 });
 
 $("removeAdPhoto").addEventListener("click",()=>{
 
-  selectedAdPhoto=null;
-
-  $("adPhoto").value="";
-
-  setAdPhotoPreview(null);
+  selectedAdPhoto=null;$("adPhoto").value="";setAdPhotoPreview(null);
 
 });
-
-/* Выбор аватара */
 
 $("profileAvatarFile").addEventListener("change",()=>{
 
   const file=$("profileAvatarFile").files[0];
 
-  if(!file){
+  if(!file){selectedAvatarPhoto=null;setAvatarPreview(null);return}
 
-    selectedAvatarPhoto=null;
+  if(!validateImage(file)){$("profileAvatarFile").value="";selectedAvatarPhoto=null;return}
 
-    setAvatarPreview(null);
-
-    return;
-
-  }
-
-  if(!validateImage(file)){
-
-    $("profileAvatarFile").value="";
-
-    selectedAvatarPhoto=null;
-
-    return;
-
-  }
-
-  selectedAvatarPhoto=file;
-
-  setAvatarPreview(file);
+  selectedAvatarPhoto=file;setAvatarPreview(file);
 
 });
 
-/* Закрытие модальных окон */
+/* ЗАКРЫТИЕ ОКОН */
 
 ["modal","detailModal","profileModal","editProfileModal","chatModal","myAdsModal"].forEach(id=>{
 
@@ -2288,11 +1938,7 @@ $("profileAvatarFile").addEventListener("change",()=>{
 
 });
 
-/* =========================
-
-   ЗАПУСК
-
-========================= */
+/* ЗАПУСК */
 
 async function init(){
 
@@ -2300,13 +1946,7 @@ async function init(){
 
     const tg=window.Telegram?.WebApp;
 
-    if(tg){
-
-      tg.ready();
-
-      tg.expand();
-
-    }
+    if(tg){tg.ready();tg.expand()}
 
     fillSelect("category",categories,"Выберите категорию");
 
@@ -2315,6 +1955,8 @@ async function init(){
     await loadProfile();
 
     await loadAds();
+
+    setActiveTab("home");
 
   }catch(error){
 
